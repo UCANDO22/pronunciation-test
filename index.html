@@ -874,7 +874,8 @@ function byDevice(e,p,id,on){return new Promise((ok,no)=>{
   w=setTimeout(watch,4000);
   // Some phones never report the end of speech, so also watch for silence.
   const poll=setInterval(()=>{if(id!==run){clearInterval(poll);return}if(began&&!synth.speaking&&!synth.pending){if(++idle>3){done();ok()}}else idle=0},120);
-  const done=()=>{clearTimeout(w);clearTimeout(early);clearTimeout(cap);clearInterval(poll)};
+  const done=()=>{clearTimeout(w);clearTimeout(early);clearTimeout(cap);clearTimeout(soon);clearInterval(poll)};
+  const soon=untapped&&setTimeout(()=>{if(id!==run||!loading||began&&!talks.has(who))return;done();synth.cancel();no(new Error('silent'))},5000);
   // It can also hang after it says it has started. Far past the time the phrase could take, with no word heard, give up.
   const hang=()=>{clearTimeout(cap);cap=setTimeout(()=>{if(id!==run)return;done();synth.cancel();no(new Error('silent'))},6000+p.text.length*400/S.rate)};
   const begin=()=>{if(began||id!==run)return;began=true;clearTimeout(w);hang();on()};
@@ -917,7 +918,7 @@ phone?.addListener('voiceWord',e=>{if(e.id===run)hilite(e.at,e.length)});
 phone?.addListener('interrupted',()=>{halt();draw()});
 async function playOrig(id){
   if(phone)return speakPhone(id);
-  const p=P(),list=engines();let began=false;
+  const p=P(),list=engines();let began=false;if(untapped&&list[1]?.v)list.splice(1,1);
   if(!list.length)throw new Error('This phone has no '+name(p.lang)+' voice. Add one in Settings, under Accessibility, Spoken Content.');
   for(const e of list){
     try{
@@ -925,7 +926,7 @@ async function playOrig(id){
       if(id===run)hilite(-1);return;
     }catch(err){
       if(id!==run)return;
-      if(began)throw new Error(err.message==='silent'?'The voice did not start. Tap again.':'The voice stopped early. Try again.');
+      if(began&&!(untapped&&loading))throw new Error(err.message==='silent'?'The voice did not start. Tap again.':'The voice stopped early. Try again.');
       if(err.name==='NotAllowedError')throw new Error('Tap once more to start the sound.');
     }
   }
@@ -1087,7 +1088,7 @@ phone?.addListener('level',e=>{if(mode==='rec'){if(!sig){sig=true;hears?draw():h
 // A finished recording plays straight away, unless the person has already gone on to something else.
 const replay=async id=>{
   if(S.flower)return unfold(id);
-  if(S.auto&&id===run&&!mode&&take())await play('mine');if(won){toast('+'+won+' EXP! You have '+S.exp+' EXP.');won=0}
+  if(S.auto&&id===run&&!mode&&take())await playBack();if(won){toast('+'+won+' EXP! You have '+S.exp+' EXP.');won=0}
 };
 // ---------- the flower on the screen ----------
 // Drawing and sounds are in web/flower.js. One flower for each phrase, whichever screen it was said on.
@@ -1114,7 +1115,7 @@ async function unfold(id){
   const o=opening,mine_=won;won=0;
   const missed=()=>{if(opening===o)opening=null;if(mine_)toast('Five different phrases today. +'+mine_+' EXP!')};
   if(!o||id!==run||mode||!take()){missed();if(!mode)draw();return}
-  if(S.auto)await play('mine');
+  if(S.auto)await playBack();
   else if(!still.matches)await new Promise(ok=>{const t0=performance.now(),f=()=>{const x=(performance.now()-t0)/900;if(x>=1||id!==run)return ok();bloom(x);requestAnimationFrame(f)};f()});
   if(opening!==o||mode||plot()!==o.at){missed();return}
   opening=null;const n=garden[o.at].n,big=[3,10,25,50].includes(n)||n%50===0&&n>0,party=!!mine_||o.gold||big;
@@ -1210,7 +1211,7 @@ function drawStage(rec,k){
   }
   if(rec){if(!$('pet').classList.contains('water')){pet('water');pour()}}
   else if(mode==='orig'&&!loading){if(!$('pet').classList.contains('talk')){pet('talk');chat()}}else if(!cheer||!$('pet').classList.contains('happy'))pet('');
-  bloom(opening?.at===at||mode==='mine'?0:-1);
+  bloom(mode!=='orig'&&opening?.at===at||mode==='mine'?0:-1);
 }
 // ---------- daily experience ----------
 // Recording GOAL different phrases in a day earns EXP once that day. EXP unlocks card sets.
@@ -1479,8 +1480,12 @@ function halt(){
 // it only inside a tap. Started later, after a recording, it can hang without a sound.
 let twice=false;
 const repeat=()=>{if(mode==='orig'||mode==='mine'){halt();draw();return}play('orig',false,'repeat')};
+// After a recording on a flipped card the order is the other way: the person first, then the app's voice, to compare with.
+// No tap starts that voice, so it gets a short time to be heard. If it isn't, the sound just ends, and Repeat is there.
+let untapped=false;
+const playBack=()=>play('mine',false,card()&&F.back?'compare':'');
 async function play(m,quiet,then){
-  const was=mode;halt();twice=then==='repeat';if(was===m||was==='rec'){draw();return}
+  const was=mode;halt();untapped=false;twice=then==='repeat'||then==='compare';if(was===m||was==='rec'){draw();return}
   if(!card()){
     if(stale&&S.side==='to'||busy){toast('Translate the phrase first.');draw();return}
     if(!P().text){toast('Type a phrase first.');return}
@@ -1489,8 +1494,13 @@ async function play(m,quiet,then){
   const id=run;mode=m;loading=m==='orig';session('playback');quiet||draw();
   try{
     if(m==='orig')await playOrig(id);
-    if(then&&take()&&id===run){await wait(250);if(id===run){m=mode='mine';draw()}}
+    if(m==='orig'&&then&&take()&&id===run){await wait(250);if(id===run){m=mode='mine';draw()}}
     if(m==='mine'&&id===run)await playMine(id);
+    if(then==='compare'&&id===run){
+      await wait(250);if(id!==run)return;
+      mode='orig';loading=untapped=true;draw();
+      try{await playOrig(id)}catch{if(id===run)toast('Tap Repeat to hear both again.')}
+    }
   }catch(e){if(id===run)toast(e.message)}
   if(id===run){run++;mode='';loading=twice=false;el.pause();me.pause();draw()}
 }
