@@ -1027,7 +1027,7 @@ const free=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;ana=null;si
 async function record(){
   if(mode==='rec'){mr?.state!=='inactive'&&mr.stop();return}
   if(mode==='starting')return;
-  halt();
+  halt();hearNow=false;
   if(!P().text||!card()&&stale&&S.side==='to'){toast(stale?'Translate the phrase first.':'Type a phrase first.');return}
   if(phone)return recordPhone();
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micBlocked='none';draw();return}
@@ -1085,10 +1085,19 @@ async function recordPhone(){
   recT0=performance.now();mode='rec';waitToHear();if(!card())remember();draw();limit(m);
 }
 phone?.addListener('level',e=>{if(mode==='rec'){if(!sig){sig=true;hears?draw():hearing()}level(e.level)}});
+// "Stop & hear", beside Record on a card not flipped yet: one tap ends the recording, flips the card and plays both voices.
+let hearNow=false;
+const stopAndHear=()=>{if(mode!=='rec'||mr?.state==='inactive')return;hearNow=true;mr.stop()};
+async function turnOver(){
+  moving=true;await move('none','perspective(900px) rotateY(90deg)',150,'ease-in');
+  F.back=true;moving=false;draw();move('perspective(900px) rotateY(-90deg)','none',170,'ease-out');
+}
 // A finished recording plays straight away, unless the person has already gone on to something else.
 const replay=async id=>{
-  if(S.flower)return unfold(id);
-  if(S.auto&&id===run&&!mode&&take())await playBack();if(won){toast('+'+won+' EXP! You have '+S.exp+' EXP.');won=0}
+  const asked=hearNow&&id===run&&!mode&&!!take()&&!!card();hearNow=false;
+  if(asked&&!F.back)await turnOver();
+  if(S.flower)return unfold(id,asked);
+  if((S.auto||asked)&&id===run&&!mode&&take())await playBack();if(won){toast('+'+won+' EXP! You have '+S.exp+' EXP.');won=0}
 };
 // ---------- the flower on the screen ----------
 // Drawing and sounds are in web/flower.js. One flower for each phrase, whichever screen it was said on.
@@ -1111,11 +1120,11 @@ function grow(p,k){
 }
 const ONE=['First petals. Again?','You said it out loud. Again?','It’s growing already.'],MORE=['Another ring.','It’s filling out.','Growing nicely.','Again? Lovely.','Round it goes.'],any=a=>a[Math.random()*a.length|0];
 // The petals open while the recording plays back; with that switched off, on their own. Then a note and a few kind words.
-async function unfold(id){
+async function unfold(id,asked){
   const o=opening,mine_=won;won=0;
   const missed=()=>{if(opening===o)opening=null;if(mine_)toast('Five different phrases today. +'+mine_+' EXP!')};
   if(!o||id!==run||mode||!take()){missed();if(!mode)draw();return}
-  if(S.auto)await playBack();
+  if(S.auto||asked)await playBack();
   else if(!still.matches)await new Promise(ok=>{const t0=performance.now(),f=()=>{const x=(performance.now()-t0)/900;if(x>=1||id!==run)return ok();bloom(x);requestAnimationFrame(f)};f()});
   if(opening!==o||mode||plot()!==o.at){missed();return}
   opening=null;const n=garden[o.at].n,big=[3,10,25,50].includes(n)||n%50===0&&n>0,party=!!mine_||o.gold||big;
@@ -1574,6 +1583,7 @@ function drawCards(rec,k){
   if(!c){dock('left','','cards',S.flower?'All cards':'Sets',S.flower?openGrid:openMenu);dock('right','','flip','Again',()=>startDeck(false),!cardsIn(F.lang,F.set).length);return}
   dock('left',twice?'':'mine','play','Play',()=>play('mine'),!k||rec);
   if(S.flower&&b)dock('right',twice?mode:'','again','Repeat',repeat,rec);
+  else if(rec&&!b){dock('right','','spk','Stop & hear',stopAndHear);$('right').className='go'}
   else dock('right','','flip','Flip',flip,rec);
 }
 
