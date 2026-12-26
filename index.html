@@ -873,18 +873,21 @@ function byDevice(e,p,id,on){return new Promise((ok,no)=>{
   const t0=performance.now(),watch=()=>{if(began)return;if(performance.now()-t0<12000&&(synth.speaking||synth.pending)){w=setTimeout(watch,500);return}done();synth.cancel();no(new Error('silent'))};
   w=setTimeout(watch,4000);
   // Some phones never report the end of speech, so also watch for silence.
-  const poll=setInterval(()=>{if(id!==run){clearInterval(poll);return}if(began&&!synth.speaking&&!synth.pending){if(++idle>3){done();ok()}}else idle=0},120);
+  const poll=setInterval(()=>{if(id!==run){clearInterval(poll);return}if(began&&!synth.speaking&&!synth.pending){if(++idle>3)end()}else idle=0},120);
   const done=()=>{clearTimeout(w);clearTimeout(early);clearTimeout(cap);clearTimeout(soon);clearInterval(poll)};
-  const soon=untapped&&setTimeout(()=>{if(id!==run||!loading||began&&!talks.has(who))return;done();synth.cancel();no(new Error('silent'))},5000);
+  // Just after a recording an iPhone may "speak" a phrase to its end without a sound. The only sign is that no word was reported.
+  const t1=performance.now(),log=x=>untapped&&trail.push(x+' '+((performance.now()-t1)/1000).toFixed(1)+'s');
+  const mute=()=>untapped&&ios&&!words&&!quiet.has(who),end=()=>{done();if(mute()){log('silent end');no(new Error('silent'))}else ok()};
+  const soon=untapped&&setTimeout(()=>{if(id!==run||!loading||began&&!mute())return;log('gave up');done();synth.cancel();no(new Error('silent'))},e.again?2500:3500);
   // It can also hang after it says it has started. Far past the time the phrase could take, with no word heard, give up.
   const hang=()=>{clearTimeout(cap);cap=setTimeout(()=>{if(id!==run)return;done();synth.cancel();no(new Error('silent'))},6000+p.text.length*400/S.rate)};
   const begin=()=>{if(began||id!==run)return;began=true;clearTimeout(w);hang();on()};
   // Safari reports the start long before any sound, but each word only as it is spoken. So on iPhone wait for the first word.
   // Only a voice that has shown it never reports words, or another browser, may go by the start.
-  u.onstart=()=>{begin();if(id===run&&!talks.has(who)&&(!ios||quiet.has(who)))early=setTimeout(()=>id===run&&audible(),400)};
-  u.onboundary=ev=>{begin();hang();words=true;talks.add(who);lastVoice=who;if(id===run)audible();if(id===run&&ev.name!=='sentence')hilite(ev.charIndex,ev.charLength)};
-  u.onend=()=>{done();begin();lastVoice=who;if(!words&&id===run)quiet.add(who);ok()};
-  u.onerror=ev=>{done();no(new Error(ev.error))};
+  u.onstart=()=>{log('start');begin();if(id===run&&!talks.has(who)&&(!ios||quiet.has(who)))early=setTimeout(()=>id===run&&audible(),400)};
+  u.onboundary=ev=>{if(!words)log('heard');begin();hang();words=true;talks.add(who);lastVoice=who;if(id===run)audible();if(id===run&&ev.name!=='sentence')hilite(ev.charIndex,ev.charLength)};
+  u.onend=()=>{begin();lastVoice=who;if(!words&&!untapped&&id===run)quiet.add(who);end()};
+  u.onerror=ev=>{if(id===run)log(ev.error);done();no(new Error(ev.error))};
   if(warm&&warm.who!==who)cool();
   if(!warm&&(synth.speaking||synth.pending))synth.cancel();
   release();if(synth.paused)synth.resume();synth.speak(u);
@@ -918,9 +921,14 @@ phone?.addListener('voiceWord',e=>{if(e.id===run)hilite(e.at,e.length)});
 phone?.addListener('interrupted',()=>{halt();draw()});
 async function playOrig(id){
   if(phone)return speakPhone(id);
-  const p=P(),list=engines();let began=false;if(untapped&&list[1]?.v)list.splice(1,1);
+  const p=P(),list=engines();let began=false;
+  if(untapped&&!list[0]?.online&&list.length){      // the same voice up to three times, before another one or none
+    const tries=ios?3:1,first=list[0];list.splice(0,list[1]?.v?2:1,...Array.from({length:tries},(_,i)=>({...first,again:i})));trail=[];
+  }
   if(!list.length)throw new Error('This phone has no '+name(p.lang)+' voice. Add one in Settings, under Accessibility, Spoken Content.');
   for(const e of list){
+    if(e.again){await wait(400);if(id!==run)return;began=false;session(e.again>1?'auto':'playback')}
+    if(untapped)trail.push(e.online?'online':'try '+(e.again+1));
     try{
       await(e.online?byOnline(p,id,()=>began=true):byDevice(e,p,id,()=>began=true));
       if(id===run)hilite(-1);return;
@@ -955,7 +963,7 @@ function wav(d,sr,gain){
 }
 // A phone only lets sound start by itself later (after the voice, on a flip) on an element first played inside a tap.
 let primed=false;
-const prime=()=>{if(primed||mode)return;primed=true;me.src=wav(new Float32Array(800),8000,1);me.play().catch(e=>{if(e.name==='NotAllowedError')primed=false})};
+const prime=()=>{if(primed||mode)return;primed=true;el.src=me.src=wav(new Float32Array(800),8000,1);el.play().catch(()=>{});me.play().catch(e=>{if(e.name==='NotAllowedError')primed=false})};
 const forget=k=>{const t=takes.get(k);if(t?.url)URL.revokeObjectURL(t.url);if(t?.id)phone.forgetTake({id:t.id}).catch(()=>{});takes.delete(k)};
 // A finished recording can keep hold of the phone's sound output, and the phone's voice then waits for it. Let go at once.
 const release=()=>{if(me.hasAttribute('src')){me.removeAttribute('src');me.load()}};
@@ -1493,7 +1501,7 @@ let twice=false;
 const repeat=()=>{if(mode==='orig'||mode==='mine'){halt();draw();return}play('orig',false,'repeat')};
 // After a recording on a flipped card the order is the other way: the person first, then the app's voice, to compare with.
 // No tap starts that voice, so it gets a short time to be heard. If it isn't, the sound just ends, and Repeat is there.
-let untapped=false;
+let untapped=false,trail=[];      // trail: what the phone did, shown in Settings while testing
 const playBack=()=>play('mine',false,card()&&F.back?'compare':'');
 async function play(m,quiet,then){
   const was=mode;halt();untapped=false;twice=then==='repeat'||then==='compare';if(was===m||was==='rec'){draw();return}
@@ -1508,9 +1516,9 @@ async function play(m,quiet,then){
     if(m==='orig'&&then&&take()&&id===run){await wait(250);if(id===run){m=mode='mine';draw()}}
     if(m==='mine'&&id===run)await playMine(id);
     if(then==='compare'&&id===run){
-      await wait(250);if(id!==run)return;
+      release();await wait(ios?500:250);if(id!==run)return;
       mode='orig';loading=untapped=true;draw();
-      try{await playOrig(id)}catch{if(id===run)toast('Tap Repeat to hear both again.')}
+      try{await playOrig(id)}catch{if(id===run)toast('The voice did not start by itself. Tap Repeat to hear it.')}
     }
   }catch(e){if(id===run)toast(e.message)}
   if(id===run){run++;mode='';loading=twice=false;el.pause();me.pause();draw()}
@@ -1621,7 +1629,7 @@ function openSettings(){
   seg.append(...[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([k,t])=>{const b=row(t,'',false,()=>{S.theme=k;save();look();openSettings()});b.setAttribute('aria-pressed',S.theme===k);return b}));
   sheet('Settings',[row('EchoAccent Pro',S.pro?'On':'Off',false,()=>openPro(),'opt'),head('Practice'),flip_('Play my recording when I stop','Hear yourself straight away',"auto"),flip_('Show how it’s said','Korean, Chinese, Japanese and Russian in Latin letters','spell'),...(S.flower?[flip_('Sounds','A note each time the flower grows','sounds')]:[]),
     head('Appearance'),seg,head('Your data'),row('Delete all my data','',false,openErase,'opt bad'),
-    ...(TEST?[head('Testing only'),flip_('Voice flower','Off brings back the screens from before','flower'),...(S.flower?[row('Mascot',S.mascot==='bat'?'Bat':'Koala',false,()=>{S.mascot=S.mascot==='bat'?'koala':'bat';save();openSettings()},'opt'),row('Flower field with a made-up year','',false,sampleYear,'opt')]:[]),row('Try EXP','',false,openTry,'opt'),...(phone?[row('Test details','',false,openTest,'opt')]:[])]:[]),say('EchoAccent 0.1.0 (1)')]);
+    ...(TEST?[head('Testing only'),flip_('Voice flower','Off brings back the screens from before','flower'),...(S.flower?[row('Mascot',S.mascot==='bat'?'Bat':'Koala',false,()=>{S.mascot=S.mascot==='bat'?'koala':'bat';save();openSettings()},'opt'),row('Flower field with a made-up year','',false,sampleYear,'opt')]:[]),row('Try EXP','',false,openTry,'opt'),...(trail.length?[say('Last voice after a recording: '+trail.join(', '))]:[]),...(phone?[row('Test details','',false,openTest,'opt')]:[])]:[]),say('EchoAccent 0.1.0 (1)')]);
 }
 function openErase(){
   const b=row('Delete everything','',false,eraseAll,'buy no');b.firstElementChild.style.flex='none';
