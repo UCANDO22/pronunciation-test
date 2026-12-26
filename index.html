@@ -228,8 +228,12 @@ dialog[open]{display:flex;flex-direction:column}
 .pet.happy{animation:hop .42s cubic-bezier(.3,0,.4,1) 3 alternate}@keyframes hop{to{transform:translateY(-14px)}}
 .pet .wing{transform-origin:200px 240px}.pet.happy .wing{animation:flap .16s 6 alternate}@keyframes flap{to{transform:scale(1.06,.8)}}
 .bit{position:absolute;width:12px;height:17px;border-radius:50%/70% 70% 30% 30%;left:50%;top:50%;pointer-events:none;opacity:0}
-.fl .goal i,.fl .goal svg{width:clamp(24px,8.500vw,36px);height:clamp(24px,8.500vw,36px)}
-.fl .goal{gap:4px}.fl .goal svg{stroke:none}
+.fl .goal i,.fl .goal>svg{width:clamp(20px,7.200vw,36px);height:clamp(20px,7.200vw,36px)}
+.fl .goal{gap:4px}.fl .goal>svg{stroke:none}
+/* Sends the day's flowers to the garden. White while some are waiting; with none waiting it just opens the garden. */
+.send{position:relative;width:38px!important;height:38px!important;border-radius:50%!important;display:grid;place-items:center;flex:none;margin-left:4px;background:#ffffff2e!important;color:#fff}.send::after{content:'';position:absolute;inset:-5px}.send svg{width:22px;height:22px;stroke-width:2.300}
+.send.ready{background:#fff!important;color:var(--deep);animation:ready 2.400s ease-out infinite}@keyframes ready{0%{box-shadow:0 0 0 0 #ffffff90}60%,100%{box-shadow:0 0 0 12px #ffffff00}}.send:disabled{opacity:.4;animation:none}
+@media(max-width:360px){.send{width:34px!important;height:34px!important;margin-left:2px}.fl main .goal{gap:2px}}
 @media(max-height:620px){#stage{min-height:112px;--w:72px}.fl main{padding-block:6px 122px}.fl #card{min-height:200px;padding:14px 16px;gap:4px}.fl #ref{margin-top:6px;min-height:48px}}
 /* Tablets. Upright: the same screen, larger. Sideways: the words or the card on the left, the flower on the right. */
 @media(min-width:700px) and (min-height:560px){
@@ -238,7 +242,7 @@ dialog[open]{display:flex;flex-direction:column}
 .fl textarea{font-size:24px}.fl #phrase{font-size:56px}.fl #phrase.long{font-size:30px}.fl #rom{font-size:20px}.fl #mean{font-size:24px}
 .fl #card{padding:48px 40px 40px;gap:14px;min-height:340px}.fl #word{font-size:54px}.fl #word.long{font-size:30px}.fl #ask,.fl #crom{font-size:19px}.fl #cmean{font-size:24px}
 .fl #gsay{font-size:20px}.fl .bubble{font-size:24px;max-width:min(58%,320px)}.fl #rings{font-size:34px}
-.fl .goal i,.fl .goal svg{width:42px;height:42px}
+.fl .goal i,.fl .goal>svg{width:42px;height:42px}.send{width:46px!important;height:46px!important;margin-left:8px}
 .fl #tiles{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.fl #tiles button{min-height:140px;padding:18px 18px 14px}.fl #tiles b{font-size:21px}
 .fl .dock .c{width:64px;height:64px}.fl #rec .c{width:84px;height:84px}
 .fl .pet,.fl .bubble{--w:168px}
@@ -285,6 +289,7 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="8" width="13" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></symbol>
 <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 14V3.500M7.500 8 12 3.500 16.500 8M4 20.500c2-3 5-4 8-4s6 1 8 4"/></symbol>
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
 <!-- Stand-in mascots, made from the drawings in the brand thread. e = eyes, m = mouth, 0 = resting, 1 = happy or open. -->
 <g id="bat"><g class="wing"><g><g style="transform-origin: 128px 250px; "><path d="M130 236 C104 184 62 160 10 176 C28 194 34 212 30 240 C48 230 66 238 74 264 C90 252 112 258 126 286 Z" fill="#6a2fc6"/></g></g><g transform="translate(400 0) scale(-1 1)"><g style="transform-origin: 128px 250px; "><path d="M130 236 C104 184 62 160 10 176 C28 194 34 212 30 240 C48 230 66 238 74 264 C90 252 112 258 126 286 Z" fill="#6a2fc6"/></g></g></g><g class="ears"><g><g style="transform-origin: 146px 156px; "><path d="M106 178 C62 150 44 92 60 48 C64 38 74 34 84 38 C134 54 176 94 190 140 Z" fill="#8a4bea"/><path d="M118 158 C84 132 72 96 78 68 C114 80 146 104 160 134 Z" fill="#f1ddff"/></g></g><g transform="translate(400 0) scale(-1 1)"><g style="transform-origin: 146px 156px; "><path d="M106 178 C62 150 44 92 60 48 C64 38 74 34 84 38 C134 54 176 94 190 140 Z" fill="#8a4bea"/><path d="M118 158 C84 132 72 96 78 68 C114 80 146 104 160 134 Z" fill="#f1ddff"/></g></g></g><path d="M166 322 v18 M178 324 v18 M222 324 v18 M234 322 v18" stroke="#6a2fc6" stroke-width="10" stroke-linecap="round"/><path d="M200 116 C272 116 314 164 314 226 C314 292 264 330 200 330 C136 330 86 292 86 226 C86 164 128 116 200 116 Z" fill="#8a4bea"/><g class="e0"><g style="transform-origin: 200px 198px; "><ellipse cx="152" cy="198" rx="29" ry="32" fill="#ffffff"/><ellipse cx="156" cy="201" rx="18" ry="21" fill="#2a0f55"/><circle cx="163" cy="192" r="6.5" fill="#ffffff"/><ellipse cx="248" cy="198" rx="29" ry="32" fill="#ffffff"/><ellipse cx="244" cy="201" rx="18" ry="21" fill="#2a0f55"/><circle cx="251" cy="192" r="6.5" fill="#ffffff"/></g></g><g class="e1"><path d="M128 208 Q152 176 176 208" fill="none" stroke="#2a0f55" stroke-width="11" stroke-linecap="round"/><path d="M224 208 Q248 176 272 208" fill="none" stroke="#2a0f55" stroke-width="11" stroke-linecap="round"/></g><path d="M200 222 C246 222 270 244 270 272 C270 304 238 330 200 330 C162 330 130 304 130 272 C130 244 154 222 200 222 Z" fill="#f1ddff"/><path d="M186 230 C186 222 214 222 214 230 C214 240 206 246 200 246 C194 246 186 240 186 230 Z" fill="#2a0f55"/><g class="m0"><path d="M170 264 Q200 290 230 264" fill="none" stroke="#2a0f55" stroke-width="9" stroke-linecap="round"/><path d="M211 275 L225 268 L223 283 Z" fill="#ffffff" stroke="#2a0f55" stroke-width="3" stroke-linejoin="round"/></g><g class="m1"><g style="transform-origin: 200px 262px; "><path d="M168 262 C188 268 212 268 232 262 C234 294 220 312 200 312 C180 312 166 294 168 262 Z" fill="#2a0f55"/><path d="M180 300 C188 288 212 288 220 300 C214 308 208 312 200 312 C192 312 186 308 180 300 Z" fill="#ff7f8f"/><path d="M212 266 L227 264 L221 279 Z" fill="#ffffff"/></g></g></g>
@@ -594,10 +599,12 @@ function measure(){runs=[];let a=-1;days.forEach((d,i)=>{d.run=null;if(d.f.lengt
  $('long').style.height=`calc(100% + ${(weeks.length-1)*STEP}px)`;best=Math.max(1,...runs.map(r=>r[1]-r[0]+1));$('map').hidden=weeks.length<4;drawMap()}
 const fmt=(i,o)=>days[i].date.toLocaleDateString('en',o);
 /* ---- camera ---- */
-// A week is 7 tiles of width T; TD is half a tile's depth. The view is V units wide: two tiles for the first flower, the whole week at 7 days, wider and higher after that.
+// A week is 7 tiles of width T; TD is half a tile's depth. The view is V units wide: most of a week for the first flower, the whole week at 7 days, wider and higher after that.
 const STEP=80,T=.62,WEEKV=4.95;let TD=.25,PITCH=.63,best=1,view=null,W=0,H=0,ratio=1,hits=[];
 const box=document.getElementById('field'),sc=$('scroll'),at=()=>(sc.scrollHeight-sc.clientHeight-sc.scrollTop)/STEP,to=i=>sc.scrollTop=sc.scrollHeight-sc.clientHeight-i*STEP;
-const VIEW=[[1,.74,2],[2,1.35,2.4],[3,2,2.8],[5,3.5,3.5],[7,WEEKV,4],[14,5.3,4.4],[30,5.9,5.2],[100,7,6.6]];
+// On a wide screen the height is what runs out, so the view widens with it.
+const wide=()=>Math.max(1,W/H/1.15);
+const VIEW=[[1,3.5,3.5],[3,3.9,3.6],[7,WEEKV,4],[14,5.3,4.4],[30,5.9,5.2],[100,7,6.6]];
 const viewFor=n=>{let k=0;while(k<VIEW.length-2&&n>=VIEW[k+1][0])k++;const a=VIEW[k],b=VIEW[k+1],u=clamp(Math.log(n/a[0])/Math.log(b[0]/a[0]),0,1);return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]};
 const zAt=s=>{if(s<=0)return s*PITCH;const i=Math.min(pos.length-1,s|0),j=Math.min(pos.length-1,i+1);return pos[i]+(pos[j]-pos[i])*(s-i)};
 let trip=0;function fly(i){$('tip').hidden=true;const id=++trip,a=at(),t0=performance.now(),ms=calm.matches?1:clamp(Math.abs(i-a)*110,500,2400);const f=t=>{if(id!==trip)return;const p=clamp((t-t0)/ms,0,1),e=p<.5?4*p**3:1-(2-2*p)**3/2;to(a+(i-a)*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -631,7 +638,7 @@ function tree(se,x,y,k,r){
  const lobes=(c,q,dx,dy)=>{g.fillStyle=c;g.beginPath();for(const[u,v,w]of[[-.4,1.08,.36],[.42,1.1,.37],[-.2,1.46,.38],[.24,1.5,.36],[0,1.2,.46]])blob(x+k*(u*q+dx),y-k*(v+dy),k*w*q);g.fill()};lobes(C[0],1+r*.12,0,0);lobes(C[1],.7,.1,.17)}
 const LEAF=['#d9702a','#b9481c','#eba64a','#8f4522'];
 function draw(t){
- const s=clamp(at(),-1,weeks.length),back=clamp(s,0,1),goal=viewFor(best);goal[0]+=(Math.max(goal[0],WEEKV)-goal[0])*back;
+ const s=clamp(at(),-1,weeks.length),back=clamp(s,0,1),goal=viewFor(best);goal[0]+=(Math.max(goal[0],WEEKV)-goal[0])*back;goal[0]*=wide();
  {const room=Math.max(0,(WEEKV-goal[0])/2);goal[2]=clamp((days[0].date.getDay()-3)*T,-room,room);const dt=Math.min(60,t-(draw.t||t));draw.t=t;const e=calm.matches||!view?1:1-Math.exp(-dt/420);view=view?view.map((v,i)=>v+(goal[i]-v)*e):goal}
  const[V,NEAR,fx]=view,cam=zAt(s),hor=H*.27,f=W*(NEAR-TD)/V,up=(H*.73-100)*(NEAR-TD)/f,FAR=16+NEAR*4,mid=bend(cam+NEAR)+fx,P=(x,y,z)=>[W/2+f*(x-mid)/z,hor+f*(up-y)/z],wind=calm.matches?0:t/900;
  const M=weeks[clamp(Math.round(s),0,weeks.length-1)].mid.m;
@@ -646,6 +653,14 @@ function draw(t){
  hits=[];
  // Woods beyond the first week, so a young field still has a horizon.
  {const e=Z(weeks.length-1);for(let j=15;j>=0;j--){const z=Math.max(e+4,15)+j*1.5;if(z>FAR+8)continue;const a=(j*.618)%1,b=(j*.377)%1,x=(j%2?1:-1)*(.12+a*.5)*W*z/f;g.globalAlpha=clamp((FAR+10-z)/14,0,1);const p=P(mid+x,0,z);tree(weeks.at(-1).mid.se,p[0],p[1],f*(.75+b*.5)/z*Math.min(1,22*W/f/z*1.6),b)}}
+ // snow, blossom, fluff or leaves in the air
+ if(!calm.matches)for(let j=0;j<26;j++){const u=(j*.618)%1,v=(j*.377+t/(M[0]===0?9000:M[0]===3?7000:12000)*(1+u*.6))%1,x=((u*W+Math.sin(t/1400+j)*22+W)%W),y=v*H*.86,r=2+u*2.5;g.globalAlpha=.85*(1-v*.5);g.fillStyle=M[0]===0?'#fff':M[0]===1?'#ffc3d8':M[0]===2?'#fff7c4':LEAF[j%4];if(M[0]===2&&j%2)continue;g.beginPath();if(M[0]===0||M[0]===2)g.arc(x,y,r*(M[0]?.6:.9),0,7);else g.ellipse(x,y,r*1.7,r*.8,t/700+j,0,7);g.fill()}
+ g.globalAlpha=1;
+ // Bare plots beyond the first week: there is room for a lot more.
+ if(last===weeks.length-1&&weeks.length<5)for(let j=5-weeks.length;j>0;j--){const z=Z(last)+PITCH*j;if(z<TD+.7)continue;const m=weeks[last].mid.m;
+  for(let c=0;c<7;c++){const x0=(c-3.5)*T+.02,x1=(c-2.5)*T-.02,q=[[x0,-1],[x1,-1],[x1,1],[x0,1]].map(([x,e])=>{const zz=z+e*(TD-.02);return P(bend(cam+zz)+x,0,zz)});
+   g.beginPath();g.moveTo((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2);for(let v=1;v<5;v++){const a=q[v%4],b=q[(v+1)%4];g.arcTo(a[0],a[1],b[0],b[1],f/z*.05)}g.closePath();
+   g.globalAlpha=.5*(1-j/7);g.fillStyle=col(m,x=>x.bed);g.fill();g.globalAlpha=.6*(1-j/7);g.strokeStyle=col(m,x=>x.side);g.lineWidth=Math.max(1,f/z*.012);g.setLineDash([f/z*.05,f/z*.04]);g.stroke();g.setLineDash([])}}
  for(let i=last;i>=first;i--){
   const w=weeks[i],z=Z(i);if(z<TD+.7)continue;const far=clamp((FAR-z)/12,0,1),fade=far*clamp(1-(NEAR-z-.05)/(PITCH*1.15),0,1),k=f/z,near=k>34,O=w.mid.o,Q=(x,y,dz)=>{const zz=Math.max(.6,z+dz);return P(bend(cam+zz)+x,y,zz)},half=3.5*T;
   // trees and the year's arch stand behind the row
@@ -665,7 +680,7 @@ function draw(t){
     if(se===0){const R=k*(.02+r*.028);g.fillStyle='#b9cce9';g.beginPath();g.ellipse(p[0],p[1]+R*.25,R*1.8,R*.7,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(p[0],p[1],R*1.7,R*.6,0,0,7);g.fill()}
     else if(se===3){const R=k*(.03+r*.02);leaf(p[0],p[1]+(b-.5)*R*2,b*6.28,R*1.7,R*.55,LEAF[(r*97|0)%4],LEAF[((r*97|0)+2)%4]+'aa')}
     else{const heavy=se===2,h=k*(heavy?.07+r*.07:.04+r*.03)*(front?.7:1.2),sw=Math.sin(wind+a*3+i)*.1,n=heavy?5:3;for(let j=0;j<n;j++){const v=(j/(n-1)-.5)*2,L=h*(1-Math.abs(v)*.4)*(.85+b*.3);leaf(p[0]+v*h*.12,p[1],-1.57+v*.5+sw,L,L*.1,heavy?(j%2?'#2f8a42':'#246f38'):'#7fbd58',heavy?'#6cc05c':'#a5d97c')}}}})};
-  edge(false);
+  edge(false);edge(true);
   g.globalAlpha=fade;const X=(o,di)=>(days[di].date.getDay()-3)*T+o.at,lo=Math.min(.27,TD*.9),D=o=>-TD+lo+o.z*(2*TD-lo-.07),tall=.62+.38*clamp(TD/.62,0,1);
   if(near)for(const[o,di]of w.fl){if(o.hide)continue;const b=Q(X(o,di)+.025,0,D(o)),R=k*size(o.n);g.fillStyle='#1b11401c';g.beginPath();g.ellipse(b[0]+R*.2,b[1],R*.8,R*.24,0,0,7);g.fill()}
   for(const[o,di]of w.fl){const oz=D(o),zz=z+oz,q=f/zz,se=days[di].se,sway=Math.sin(wind+o.s+z*.5)*.016,x=X(o,di),b=Q(x,0,oz),pop=o.born?Math.min(1,(t-o.born)/520):1,h=Q(x+o.lean+sway,(o.h*tall+size(o.n)*.95)*(o.hide?o.grow:1),oz),r=q*size(o.n)*(pop<1?1+.45*Math.sin(pop*9.4)*(1-pop):1);
@@ -675,7 +690,7 @@ function draw(t){
    if(q>22)stem(o,se,b,h,q*.62,q>38);
    if(r<8)g.drawImage(sprite(se,o.c%5,o.n),h[0]-r,h[1]-r*.88,2*r,1.76*r);else{g.save();g.translate(...h);g.rotate(o.tilt+o.lean+sway*2);g.scale(1,o.face);g.drawImage(sprite(se,o.c%5,o.n),-r,-r,2*r,2*r);g.restore()}
    if(fade>.6)hits.push([h[0],h[1],r,o,di])}
-  g.globalAlpha=far;edge(true);g.globalAlpha=fade;
+  g.globalAlpha=fade;
   // Each tile's day, set along its front. Only rows close enough to read get names.
   const kf=f/Math.max(.6,z-TD),px=kf*T;if(px>33&&i===Math.round(s))for(let c=0;c<7;c++){const di=w.d[c],d=di===null?null:days[di],p=Q((c-3)*T,0,-TD+.12),fs=clamp(px*.235,9,24),now=di===0;const dt=d?d.date:new Date(+w.mid.date+(c-w.mid.date.getDay())*864e5);
    g.font=`${now?800:600} ${fs}px Onest,system-ui`;g.textAlign='center';g.textBaseline='middle';const lab=dt.toLocaleDateString('en',{weekday:'short'})+(px>74?' '+dt.getDate():'');if(now){const tw=g.measureText(lab).width+fs*.9;g.fillStyle='#ffcb3d';g.beginPath();g.roundRect(p[0]-tw/2,p[1]-fs*.68,tw,fs*1.36,fs*.68);g.fill()}
@@ -684,8 +699,6 @@ function draw(t){
   for(const q of runs)if(q[1]-q[0]>=6&&rowOf(q[1])===i&&k>12){const p=Q(-half-.42,0,0);board(p[0],p[1],k/100*1.15,q[1]-q[0]+1+' days',66,27,26)}
  }
  g.globalAlpha=1;const [fr,fg,fb]=hex(SEA[days[last].se].sky[2]);q=g.createLinearGradient(0,hor-4,0,hor+64);q.addColorStop(0,`rgba(${fr},${fg},${fb},.9)`);q.addColorStop(1,`rgba(${fr},${fg},${fb},0)`);g.fillStyle=q;g.fillRect(0,hor-4,W,68);
- // snow, blossom, fluff or leaves in the air
- if(!calm.matches)for(let j=0;j<26;j++){const u=(j*.618)%1,v=(j*.377+t/(M[0]===0?9000:M[0]===3?7000:12000)*(1+u*.6))%1,x=((u*W+Math.sin(t/1400+j)*22+W)%W),y=v*H*.86,r=2+u*2.5;g.globalAlpha=.85*(1-v*.5);g.fillStyle=M[0]===0?'#fff':M[0]===1?'#ffc3d8':M[0]===2?'#fff7c4':LEAF[j%4];if(M[0]===2&&j%2)continue;g.beginPath();if(M[0]===0||M[0]===2)g.arc(x,y,r*(M[0]?.6:.9),0,7);else g.ellipse(x,y,r*1.7,r*.8,t/700+j,0,7);g.fill()}
  g.globalAlpha=1;q=g.createLinearGradient(0,H-120,0,H);q.addColorStop(0,'#2a0f5500');q.addColorStop(1,'#2a0f5570');g.fillStyle=q;g.fillRect(0,H-120,W,120);
  hud(clamp(Math.round(s),0,weeks.length-1));
 }
@@ -731,7 +744,7 @@ function arrive(land,opts){
 }
 function puff(x,y,o){const[h,s,l]=SEA[days[0].se].pal[o.c%5];for(let i=0;i<9;i++){const b=document.createElement('div'),a=i/9*6.283+rnd()*.5,r=34+rnd()*34;b.className='bit';b.style.cssText=`left:${x}px;top:${y}px;background:hsl(${h} ${s}% ${l}%)`;box.append(b);b.animate([{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:1,transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(${a*80}deg)`,offset:.45},{opacity:0,transform:`translate(${Math.cos(a)*r*1.2}px,${Math.sin(a)*r+60}px) rotate(${a*80+200}deg) scale(.7)`}],{duration:900+rnd()*400,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>b.remove()}}
 let was=-1;// Day tiles look square on the screen in the front row when a week fills the view, whatever the phone's size.
-const SQUARE=1,square=()=>{let a=.03,b=1;for(let j=0;j<24;j++){const m=(a+b)/2;(H*.73-100)*2*m/(4+m)/(W*(4-m)/WEEKV*T/4)<SQUARE?a=m:b=m}TD=a;PITCH=2*TD+.13;if(days.length)measure()};
+const SQUARE=1,square=()=>{let a=.03,b=1;for(let j=0;j<24;j++){const m=(a+b)/2;(H*.73-100)*2*m/(4+m)/(W*(4-m)/(WEEKV*wide())*T/4)<SQUARE?a=m:b=m}TD=a;PITCH=2*TD+.13;if(days.length)measure()};
 const fit=()=>{const i=days.length?at():0;ratio=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*ratio;cv.height=H*ratio;square();if(days.length)to(Math.max(0,i));seen=''};
 new ResizeObserver(()=>{if(box.open)fit()}).observe(box);
 let prev=0;const loop=t=>{if(!box.open)return;requestAnimationFrame(loop);if(document.hidden||t-prev<15)return;const s=at();if(calm.matches&&s===was&&seen)return;prev=t;was=s;draw(t)};
@@ -1283,6 +1296,7 @@ let won=0;
 const sent=()=>{done();const x=S.day.sent;return x&&typeof x==='object'&&!Array.isArray(x)?x:S.day.sent={}};
 const dayKey=()=>today().split('-').map(x=>x.padStart(2,'0')).join('-');
 const waiting=()=>{const a=Object.keys(days[dayKey()]||{}).filter(k=>garden[k]&&sent()[k]!==garden[k].n),top=done();return a.sort((x,y)=>(top.indexOf(x)+1||99)-(top.indexOf(y)+1||99))};
+const sendButton=()=>{const b=document.createElement('button');b.className='send';b.append(icon('send'));b.onclick=e=>{e.stopPropagation();openField()};return b};
 let onDay=today();
 const newDay=()=>{if(onDay===today())return;onDay=today();if(!mode&&!moving)draw()};
 (function midnight(){const n=new Date;setTimeout(()=>{newDay();midnight()},new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,1)-n)})();
@@ -1538,12 +1552,13 @@ function drawEnd(n){
 // from above, and there they fall from the sky into today's spot.
 async function sendFlowers(){
   const keys=waiting();if(!keys.length||moving)return;
-  halt();moving=true;const slots=document.querySelector('#cards .goal'),n=keys.length,all=keys.map(k=>{const r=(slots.querySelector('[data-at="'+CSS.escape(k)+'"]')||slots.children[GOAL-1]).getBoundingClientRect();return{k,x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,v:across(garden[k].n)+1,art:flower(garden[k],1,0,8)}});
+  halt();draw();moving=true;const slots=document.querySelector('main:not([hidden]) .goal'),n=keys.length,all=keys.map(k=>{const r=(slots.querySelector('[data-at="'+CSS.escape(k)+'"]')||slots.children[GOAL-1]).getBoundingClientRect();return{k,x:r.left+r.width/2,y:Math.max(-20,r.top+r.height/2),w:r.width,v:across(garden[k].n)+1,art:flower(garden[k],1,0,8)}});
   for(const k of keys)sent()[k]=garden[k].n;save();
   if(!still.matches){
     const cx=innerWidth/2,cy=innerHeight*.42,R=Math.min(innerWidth*.27,150),big=n>7?58:76,up=1500,gone=700;
     for(const f of all){f.el=document.createElementNS('http://www.w3.org/2000/svg','svg');f.el.setAttribute('viewBox',[-f.v,-f.v,2*f.v,2*f.v].join(' '));f.el.setAttribute('class','fly');f.el.setAttribute('aria-hidden','true');f.el.style.cssText=`left:0;top:0;width:${big}px;height:${big}px`;f.el.innerHTML=f.art;document.body.append(f.el)}
-    slots.replaceChildren(...goal().slice(0,GOAL));$('card').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(40px) scale(.94)'}],{duration:500,easing:'ease-in',fill:'forwards'}).id='gone';
+    slots.send.classList.remove('ready');slots.replaceChildren(...goal().slice(0,GOAL),slots.send);
+    const fades=['card','stage','grid','phrase','rom','mean'].map(x=>$(x).animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(40px) scale(.96)'}],{duration:500,easing:'ease-in',fill:'forwards'}));
     note('send');
     await new Promise(ok=>{const t0=performance.now(),step=t=>{
       const ms=Math.max(0,t-t0);let left=0;
@@ -1553,7 +1568,7 @@ async function sendFlowers(){
         f.el.style.transform=`translate(${x-big/2}px,${y-big/2}px) rotate(${ms*.16+i*40}deg) scale(${(f.w/big+(1-f.w/big)*e)*(1-u*.35)})`;if(u<1)left++;
       });
       left?requestAnimationFrame(step):ok()};requestAnimationFrame(step)});
-    all.forEach(f=>f.el.remove());$('card').getAnimations().forEach(a=>a.id==='gone'&&a.cancel());
+    all.forEach(f=>f.el.remove());setTimeout(()=>fades.forEach(a=>a.cancel()),900);      // once the field covers them
   }
   moving=false;openField(days,all);
 }
@@ -1629,7 +1644,11 @@ function draw(){
   if(!cards)document.body.classList.remove('picking');
   cards?drawCards(rec,k):drawTalk(rec,k);
   drawStage(rec,k);
-  document.querySelectorAll('main .goal').forEach(g=>{const n=goal();if(S.flower){g.replaceChildren(...n.slice(0,GOAL));g.setAttribute('role','button');g.tabIndex=0;g.setAttribute('aria-label',done().length+' of '+GOAL+' different phrases today. Open your flower field')}else{g.removeAttribute('tabindex');g.replaceChildren(...n);g.removeAttribute('role');g.removeAttribute('aria-label')}});
+  document.querySelectorAll('main .goal').forEach(g=>{
+    const n=goal();if(!S.flower){g.replaceChildren(...n);g.removeAttribute('role');g.removeAttribute('aria-label');return}
+    const b=g.send??=sendButton(),w=waiting().length;g.replaceChildren(...n.slice(0,GOAL),b);g.setAttribute('role','group');g.setAttribute('aria-label',done().length+' of '+GOAL+' different phrases today');
+    b.classList.toggle('ready',!!w);b.disabled=rec||opens;b.setAttribute('aria-label',w?'Send '+w+(w===1?' flower':' flowers')+' to your garden':'Open your garden');
+  });
   if(!rec&&k)wave(mode==='mine'?0:-1);
   clock();
   const r=$('rec');r.classList.toggle('on',rec);r.classList.toggle('wait',opens);ic(r,opens?'load':rec?'stop':'mic');r.lastElementChild.textContent=opens?'Get ready':twoEnds()?'Stop & hear':rec?'Stop':'Record';r.disabled=cards&&!card();
@@ -1789,7 +1808,9 @@ function choose(role,l){
 function openLang(role){sheet(role==='learn'?'I’m learning':'I speak',Object.keys(LANGS).map(l=>{const b=row(name(l),'',l===S[role],()=>choose(role,l));b.prepend(flag(l));return b}))}
 function use(o){halt();S.known=o.from===S.learn?o.to:o.from;seq++;abort?.abort();clearTimeout(deb);busy='';Object.assign(S,{det:''},o);orient();stale=false;keep();view='talk';$('dlg').close();save();draw();warmUp()}
 // Flowers are kept under a phrase without spaces or marks, so look up how it is written.
+// Flowers still waiting at the top fly in first, so the first look of the day is always their arrival.
 function openField(history=days,land){
+  if(history===days&&!land&&waiting().length&&!moving){$('dlg').close();sendFlowers();return}
   const names=new Map(),add=(l,t)=>{if(t)names.set(same(l+'|'+t),t)};
   for(const l in LANGS){BANK[l]?.forEach(x=>add(l,x[0]));add(l,SEED[l]?.[0]);for(const s of Object.values(SETS))s.cards[l].forEach(x=>add(l,Array.isArray(x)?x[0]:x));STARTER[l]?.forEach(x=>add(l,x[0]))}
   for(const e of S.past){add(e.from,e.text);add(e.to,e.out)}
@@ -1825,7 +1846,7 @@ $('add').onclick=toggleCard;$('rec').onclick=record;$('left').onclick=()=>acts.l
 $('slow').onclick=()=>{halt();S.rate=S.rate===1?SLOW:1;save();draw();play('orig')};
 $('mean').onclick=()=>{halt();S.side=S.side==='to'?'from':'to';save();draw();warmUp()};
 $('ref').onclick=()=>play('orig');$('all').onclick=openGrid;$('mix').onclick=()=>startDeck(false);$('peek').onclick=()=>{S.peek=!S.peek;save();draw()};$('pen').onclick=()=>card()&&openEdit(card());
-document.querySelectorAll('main .goal').forEach(g=>{g.onclick=()=>S.flower&&openField();g.onkeydown=e=>{if(S.flower&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openField()}}});
+document.querySelectorAll('main .goal').forEach(g=>{g.onclick=()=>S.flower&&mode!=='rec'&&mode!=='starting'&&openField()});
 // Tapping the mascot makes it speak too, but it never gives the answer away before the card is turned.
 $('pet').onclick=()=>{if(mode==='rec'||mode==='starting')return;if(card()&&!F.back){$('gsay').textContent='Flip the card, then I’ll say it.';return}play('orig')};
 $('bin').onclick=e=>{
