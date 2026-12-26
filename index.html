@@ -765,7 +765,7 @@ const bankAt=(l,t)=>(BANK[l]||[]).findIndex(x=>x[0].toLowerCase()===t.trim().toL
 /* ---------- state ---------- */
 const SLOW=.7;
 // learn: the language being practised; known: the one the person speaks. from and to only say which way the box translates.
-const S={v:3,learn:'ko',known:'en',auto:true,spell:true,peek:false,theme:'auto',flower:true,sounds:true,mascot:'koala',open:[],exp:0,pro:false,day:{},from:'ko',to:'en',det:'',text:'내 신발 어때?',out:'How do you like my shoes?',rom:'',srcrom:'nae sinbal eottae?',side:'from',rate:1,past:[],last:{}};
+const S={v:3,learn:'ko',known:'en',auto:true,net:true,spell:true,peek:false,theme:'auto',flower:true,sounds:true,mascot:'koala',open:[],exp:0,pro:false,day:{},from:'ko',to:'en',det:'',text:'내 신발 어때?',out:'How do you like my shoes?',rom:'',srcrom:'nae sinbal eottae?',side:'from',rate:1,past:[],last:{}};
 // Data saved before v2 opened on Spanish: keep its phrases, but open on the Korean default. Before v3, the languages were
 // known only by direction and side.
 const load=o=>{
@@ -869,7 +869,7 @@ const edited=()=>{halt();orient(guess(S.text));stale=true;seq++;abort?.abort();b
 /* ---------- original voice ---------- */
 let voices=[],run=0,utter=null;
 let loading=false;               // the voice was asked for, but nothing is audible yet
-const audible=()=>{if(loading){loading=false;if(!moving)draw()}};
+const audible=()=>{if(loading){if(untapped){lap(el.paused?'phone voice':'online voice');lap0=0}loading=false;if(!moving)draw()}};
 const talks=new Set();           // voices known to report each word, which is the surest sign of sound
 const quiet=new Set();           // voices that finished a phrase without reporting any word
 const synth=phone?null:window.speechSynthesis;
@@ -882,6 +882,13 @@ function voicesFor(l){
   const score=v=>near(norm(v))+(/premium|enhanced|natural|siri/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(v.default?1:0)-(odd.test(v.name)?20:0);
   return voices.filter(v=>{const n=norm(v),b=n.split('-')[0];return l==='zh-CN'?n==='zh'||b==='cmn'&&!/tw/.test(n)||/^zh.*(cn|hans)/.test(n):b===base}).sort((a,b)=>score(b)-score(a));
 }
+// Safari on iPhone and iPad starts its own voice seconds late, silently, or twice once the microphone has been on, and gives no
+// sure sign of which. So the web page plays the online voice there: a sound file like the recording, loaded ahead, which
+// follows it at once. If it fails, the phone's own voice takes over until the page is opened again. The iPhone app isn't affected.
+let netBad=false;
+const netFirst=()=>ios&&!inClaude&&!phone&&S.net!==false&&!netBad&&navigator.onLine!==false;
+const netParts=p=>chunks(p.text).map(t=>'https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl='+encodeURIComponent(p.lang==='es'?'es-MX':p.lang)+'&q='+encodeURIComponent(t));
+const preload=()=>{const p=P();if(!netFirst()||!p.text)return;const u=netParts(p)[0];if(el.src!==u){el.src=u;el.load()}};
 // One voice per language: the phone's own. Outside Claude, an online voice steps in when the phone has none.
 function engines(){
   const p=P(),out=[];
@@ -889,7 +896,7 @@ function engines(){
     out.push(...voicesFor(p.lang).slice(0,2).map(v=>({v})));   // some listed voices are not downloaded, so keep a second one
     if(!voices.length)out.push({});
   }
-  if(!inClaude)out.push({online:1});
+  if(!inClaude)out[netFirst()?'unshift':'push']({online:1});
   return out;
 }
 // iPhones load a voice for seconds the first time it speaks, or after another one did. Picking a language starts that early:
@@ -927,10 +934,10 @@ function byDevice(e,p,id,on){return new Promise((ok,no)=>{
   const done=()=>{clearTimeout(w);clearTimeout(early);clearTimeout(cap);clearTimeout(soon);clearInterval(poll)};
   // Just after a recording an iPhone may "speak" a phrase to its end without a sound. The only sign is that no word was reported.
   const t1=performance.now(),log=x=>untapped&&trail.push(x+' '+((performance.now()-t1)/1000).toFixed(1)+'s');
-  const mute=()=>untapped&&ios&&!words&&!quiet.has(who),end=()=>{done();if(mute()){log('silent end');no(new Error('silent'))}else ok()};
-  const soon=untapped&&setTimeout(()=>{if(id!==run||!loading||began&&!mute())return;log('gave up');done();synth.cancel();no(new Error('silent'))},e.again?2500:3500);
+  const mute=()=>untapped&&ios&&!words&&talks.has(who),end=()=>{done();if(mute()){log('silent end');no(new Error('silent'))}else ok()};
+  const soon=untapped&&setTimeout(()=>{if(id!==run||!loading||began)return;log('gave up');done();synth.cancel();no(new Error('silent'))},e.again?2500:3500);
   // It can also hang after it says it has started. Far past the time the phrase could take, with no word heard, give up.
-  const hang=()=>{clearTimeout(cap);cap=setTimeout(()=>{if(id!==run)return;done();synth.cancel();no(new Error('silent'))},6000+p.text.length*400/S.rate)};
+  const hang=()=>{clearTimeout(cap);cap=setTimeout(()=>{if(id!==run)return;done();synth.cancel();no(new Error('silent'))},(untapped?2500:6000)+p.text.length*400/S.rate)};
   const begin=()=>{if(began||id!==run)return;began=true;clearTimeout(w);hang();on()};
   // Safari reports the start long before any sound, but each word only as it is spoken. So on iPhone wait for the first word.
   // Only a voice that has shown it never reports words, or another browser, may go by the start.
@@ -943,15 +950,17 @@ function byDevice(e,p,id,on){return new Promise((ok,no)=>{
   release();if(synth.paused)synth.resume();synth.speak(u);
 })}
 function byOnline(p,id,on){
-  const parts=chunks(p.text).map(t=>'https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl='+encodeURIComponent(p.lang==='es'?'es-MX':p.lang)+'&q='+encodeURIComponent(t));let i=0;
+  const parts=netParts(p);let i=0;
   return new Promise((ok,no)=>{
+    let slow=setTimeout(()=>{if(id===run)fail(new Error('slow'))},3500);
+    const fail=e=>{clearTimeout(slow);el.onerror=el.onended=el.onplaying=el.onpause=null;el.pause();no(e)};
     const next=()=>{
-      if(id!==run)return no(new Error('stopped'));
-      if(i>=parts.length)return ok();
-      el.src=parts[i++];
-      el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=S.rate;el.play().catch(no);
+      if(id!==run)return fail(new Error('stopped'));
+      if(i>=parts.length){clearTimeout(slow);return ok()}
+      if(el.src!==parts[i])el.src=parts[i];else if(el.currentTime)el.currentTime=0;
+      i++;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=S.rate;el.play().catch(e=>{if(e.name!=='AbortError')fail(e)});
     };
-    el.onplaying=()=>{if(i===1&&id===run){on();audible()}};el.onended=next;el.onerror=()=>no(new Error('audio'));el.onpause=()=>{if(id!==run)no(new Error('stopped'))};next();
+    el.onplaying=()=>{clearTimeout(slow);if(i===1&&id===run){on();audible()}};el.onended=next;el.onerror=()=>fail(new Error('audio'));el.onpause=()=>{if(id!==run)fail(new Error('stopped'))};next();
   });
 }
 // The voices to look for on the phone, best first: any Latin American Spanish comes before Spain's.
@@ -972,18 +981,20 @@ phone?.addListener('interrupted',()=>{halt();draw()});
 async function playOrig(id){
   if(phone)return speakPhone(id);
   const p=P(),list=engines();let began=false;
+  if(untapped)trail=[];
   if(untapped&&!list[0]?.online&&list.length){      // the same voice up to three times, before another one or none
-    const tries=ios?3:1,first=list[0];list.splice(0,list[1]?.v?2:1,...Array.from({length:tries},(_,i)=>({...first,again:i})));trail=[];
+    const tries=ios?2:1,first=list[0];list.splice(0,list[1]?.v?2:1,...Array.from({length:tries},(_,i)=>({...first,again:i})));
   }
   if(!list.length)throw new Error('This phone has no '+name(p.lang)+' voice. Add one in Settings, under Accessibility, Spoken Content.');
   for(const e of list){
-    if(e.again){await wait(400);if(id!==run)return;began=false;session(e.again>1?'auto':'playback')}
-    if(untapped)trail.push(e.online?'online':'try '+(e.again+1));
+    if(e.again){synth.cancel();await wait(400);if(id!==run)return;began=false}      // cancel: a late first try must not be heard as well
+    if(untapped)trail.push(e.online?'online':'try '+((e.again||0)+1));
     try{
       await(e.online?byOnline(p,id,()=>began=true):byDevice(e,p,id,()=>began=true));
       if(id===run)hilite(-1);return;
     }catch(err){
       if(id!==run)return;
+      if(e.online){netBad=true;began=false;synth?.cancel();continue}
       if(began&&!(untapped&&loading))throw new Error(err.message==='silent'?'The voice did not start. Tap again.':'The voice stopped early. Try again.');
       if(err.name==='NotAllowedError')throw new Error('Tap once more to start the sound.');
     }
@@ -1039,12 +1050,12 @@ async function playMine(id){
         if(stopped())return ok('stopped');
         const t=me.currentTime,now=performance.now();
         if(me.ended||t>=k.len-.02)return ok('end');
-        if(t!==last){last=t;since=now}else if(now-since>900)return ok('stuck');   // no sound is coming out: start it again
+        if(t!==last){if(last===0&&t)lap('you');last=t;since=now}else if(now-since>(t?900:2200))return ok('stuck');   // no sound is coming out: start it again
         wave(t/k.len);requestAnimationFrame(f);
       };f();
     });
     if(how==='stopped')return;
-    if(how==='end'){release();wave(-1);return}
+    if(how==='end'){lap('you, end');release();wave(-1);return}
   }
   throw new Error('Your recording did not start. Tap You to try again.');
 }
@@ -1089,7 +1100,7 @@ async function record(){
   if(!P().text||!card()&&stale&&S.side==='to'){toast(stale?'Translate the phrase first.':'Type a phrase first.');return}
   if(phone)return recordPhone();
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micBlocked='none';draw();return}
-  cool();prime();primeNotes();
+  cool();prime();primeNotes();if(card())setTimeout(()=>{if(primed&&(mode==='rec'||mode==='starting'))preload()},350);
   const id=run,at=key(),said=P();mode='starting';draw();session('play-and-record');engine();
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
@@ -1104,7 +1115,7 @@ async function record(){
       try{
         const k=analyse(await decode(await new Blob(parts,{type:m.mimeType}).arrayBuffer()));
         if(!k){forget(at);draw();toast('That was silent. Check your microphone and try again.');return}
-        forget(at);takes.set(at,k);grow(said,k);earn(said);
+        forget(at);takes.set(at,k);lap('ready');grow(said,k);earn(said);
       }catch{toast('That recording could not be read. Try recording again.')}
       draw();replay(id);
     };
@@ -1147,15 +1158,17 @@ phone?.addListener('level',e=>{if(mode==='rec'){if(!sig){sig=true;hears?draw():h
 // one plays only the person's, so the answer stays hidden. With playback switched off in Settings, there is only Stop.
 let hearNow=false;
 const twoEnds=()=>S.auto&&mode==='rec'&&hears&&!!card()&&!F.back;
-const stopRec=both=>{if(mode!=='rec'||mr?.state==='inactive')return;hearNow=both;mr.stop()};
+// How long each step took after the tap on Stop, for Settings while testing.
+let laps=[],lap0=0;const lap=x=>{if(lap0)laps.push(x+' '+((performance.now()-lap0)/1000).toFixed(1)+' s')};
+const stopRec=both=>{if(mode!=='rec'||mr?.state==='inactive')return;laps=[];lap0=performance.now();hearNow=both;mr.stop()};
 async function turnOver(){
-  moving=true;await move('none','perspective(900px) rotateY(90deg)',150,'ease-in');
-  F.back=true;moving=false;draw();move('perspective(900px) rotateY(-90deg)','none',170,'ease-out');
+  F.back=moving=true;await move('none','perspective(900px) rotateY(90deg)',150,'ease-in');
+  moving=false;draw();move('perspective(900px) rotateY(-90deg)','none',170,'ease-out');
 }
 // A finished recording plays straight away, unless the person has already gone on to something else.
 const replay=async id=>{
   const asked=hearNow&&id===run&&!mode&&!!take()&&!!card();hearNow=false;
-  if(asked&&!F.back)await turnOver();
+  if(asked&&!F.back)turnOver();         // the sound starts while the card turns
   if(S.flower)return unfold(id,asked);
   if((S.auto||asked)&&id===run&&!mode&&take())await playBack();if(won){toast('+'+won+' EXP! You have '+S.exp+' EXP.');won=0}
 };
@@ -1600,7 +1613,7 @@ const repeat=()=>{if(mode==='orig'||mode==='mine'){halt();draw();return}play('or
 // After a recording on a flipped card the order is the other way: the person first, then the app's voice, to compare with.
 // No tap starts that voice, so it gets a short time to be heard. If it isn't, the sound just ends, and Repeat is there.
 let untapped=false,trail=[];      // trail: what the phone did, shown in Settings while testing
-const playBack=()=>play('mine',false,card()&&F.back?'compare':'');
+const playBack=()=>play('mine',moving,card()&&F.back?'compare':'');
 async function play(m,quiet,then){
   const was=mode;halt();untapped=false;twice=then==='repeat'||then==='compare';if(was===m||was==='rec'){draw();return}
   if(!card()){
@@ -1611,10 +1624,10 @@ async function play(m,quiet,then){
   const id=run;mode=m;loading=m==='orig';session('playback');quiet||draw();
   try{
     if(m==='orig')await playOrig(id);
-    if(m==='orig'&&then&&take()&&id===run){await wait(250);if(id===run){m=mode='mine';draw()}}
+    if(m==='orig'&&then&&take()&&id===run){await wait(120);if(id===run){m=mode='mine';draw()}}
     if(m==='mine'&&id===run)await playMine(id);
     if(then==='compare'&&id===run){
-      release();await wait(ios?500:250);if(id!==run)return;
+      release();await wait(netFirst()?120:ios?500:250);if(id!==run)return;
       mode='orig';loading=untapped=true;draw();
       try{await playOrig(id)}catch{if(id===run)toast('The voice did not start by itself. Tap Repeat to hear it.')}
     }
@@ -1732,7 +1745,7 @@ function openSettings(){
   seg.append(...[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([k,t])=>{const b=row(t,'',false,()=>{S.theme=k;save();look();openSettings()});b.setAttribute('aria-pressed',S.theme===k);return b}));
   sheet('Settings',[row('EchoAccent Pro',S.pro?'On':'Off',false,()=>openPro(),'opt'),head('Practice'),flip_('Play my recording when I stop','Hear yourself straight away',"auto"),flip_('Show how it’s said','Korean, Chinese, Japanese and Russian in Latin letters','spell'),...(S.flower?[flip_('Sounds','A note each time the flower grows','sounds')]:[]),
     head('Appearance'),seg,head('Your data'),row('Delete all my data','',false,openErase,'opt bad'),
-    ...(TEST?[head('Testing only'),flip_('Voice flower','Off brings back the screens from before','flower'),...(S.flower?[row('Mascot',S.mascot==='bat'?'Bat':'Koala',false,()=>{S.mascot=S.mascot==='bat'?'koala':'bat';save();openSettings()},'opt'),row('Flower field with a made-up year','',false,sampleYear,'opt')]:[]),row('Try EXP','',false,openTry,'opt'),...(trail.length?[say('Last voice after a recording: '+trail.join(', '))]:[]),...(phone?[row('Test details','',false,openTest,'opt')]:[])]:[]),say('EchoAccent 0.1.0 (1)')]);
+    ...(TEST?[head('Testing only'),flip_('Voice flower','Off brings back the screens from before','flower'),...(S.flower?[row('Mascot',S.mascot==='bat'?'Bat':'Koala',false,()=>{S.mascot=S.mascot==='bat'?'koala':'bat';save();openSettings()},'opt'),row('Flower field with a made-up year','',false,sampleYear,'opt')]:[]),row('Try EXP','',false,openTry,'opt'),...(laps.length?[say('After Stop: '+laps.join(', '))]:[]),...(ios&&!inClaude&&!phone?[flip_('Online voice','Off uses this device’s own voice, which can be late after recording','net')]:[]),...(trail.length?[say('Phone voice after a recording: '+trail.join(', '))]:[]),...(phone?[row('Test details','',false,openTest,'opt')]:[])]:[]),say('EchoAccent 0.1.0 (1)')]);
 }
 function openErase(){
   const b=row('Delete everything','',false,eraseAll,'buy no');b.firstElementChild.style.flex='none';
