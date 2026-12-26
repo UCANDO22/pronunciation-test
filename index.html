@@ -212,6 +212,13 @@ dialog[open]{display:flex;flex-direction:column}
 #field-bar{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 #field-bar button{pointer-events:auto;min-height:48px;border-radius:24px;padding:0 18px;background:var(--toast);font-weight:600}#field-now{margin-left:auto}
 #field :focus-visible{outline-color:#fff}
+#field .pet{--w:84px;right:auto;left:50%;margin-left:calc(var(--w)/-2);bottom:calc(8px + env(safe-area-inset-bottom));transition:left .9s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.fall{position:absolute;left:0;top:0;width:96px;height:96px;opacity:0;pointer-events:none}.fall>*{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+#field.busy #field-bar,#field.busy #field-map{opacity:0;pointer-events:none}#field-bar,#field-map{transition:opacity .4s}#field.busy #field-scroll{pointer-events:none}
+.fl #card.end{min-height:min(60vh,460px);touch-action:none;gap:8px}.fl #card.end #word{font-size:clamp(26px,7.5vw,38px);text-wrap:balance}.fl #card.end #cmean{color:var(--soft);text-wrap:balance}
+#ends{display:grid;gap:8px;width:100%;max-width:320px;margin-top:14px}#ends button{min-height:54px;border-radius:27px;font-weight:600;font-size:18px;background:var(--fill)}#ends .main{background:var(--brand);color:#fff}
+#card .pet{position:static;order:-1;--w:116px}
+@media(max-height:680px){#card .pet{--w:80px}.fl #card.end{min-height:0;padding:14px 16px;gap:4px}#ends{margin-top:6px}}
 .fl main .goal{cursor:pointer}
 .fly{position:fixed;z-index:4;pointer-events:none;stroke:none;overflow:visible}
 .pet svg{width:100%;height:auto;display:block;stroke:none;overflow:visible}
@@ -312,7 +319,7 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <div id="grid" hidden><p id="gridsay" role="status"></p><div class="gridbar"><button id="mix"><svg><use href="#i-again"/></svg>Shuffle all</button><button id="peek"></button></div><div id="tiles"></div></div>
 <div id="card"><button class="icon" id="pen" aria-label="Edit this card" hidden><svg><use href="#i-pen"/></svg></button><div id="nudge" aria-hidden="true" hidden><svg><use href="#i-back"/></svg></div><button class="icon" id="bin" aria-label="Remove this card"><svg><use href="#i-bin"/></svg></button>
 <div id="ask"></div><p id="word" dir="auto"></p><p id="crom" dir="auto"></p><p id="cmean" dir="auto"></p>
-<button id="ref"><svg><use href="#i-spk"/></svg><span></span></button></div>
+<button id="ref"><svg><use href="#i-spk"/></svg><span></span></button><div id="ends" hidden></div></div>
 <div id="under"><div id="hint" role="status"></div><canvas id="cwave" aria-hidden="true"></canvas></div>
 </div></main>
 
@@ -330,7 +337,7 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <dialog id="field" aria-label="Your flower field"><canvas id="field-view" aria-hidden="true"></canvas><div id="field-scroll" tabindex="0" role="region" aria-label="Flower field. Scroll up for earlier days"><div id="field-long"></div></div>
 <div id="field-hud"><b id="field-day"></b><span id="field-sub"></span></div><button id="field-map" aria-label="Jump along the field"><canvas id="field-mini"></canvas></button>
 <button class="icon" id="field-x" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-<div id="field-tip" role="status" hidden></div><div id="field-bar"><button id="field-best">Longest streak</button><button id="field-now">Today</button></div></dialog>
+<div class="pet" id="field-pet" aria-hidden="true"></div><div id="field-tip" role="status" hidden></div><div id="field-bar"><button id="field-best">Longest streak</button><button id="field-now">Today</button></div></dialog>
 
 
 <script>
@@ -660,8 +667,10 @@ function draw(t){
     else{const heavy=se===2,h=k*(heavy?.07+r*.07:.04+r*.03)*(front?.7:1.2),sw=Math.sin(wind+a*3+i)*.1,n=heavy?5:3;for(let j=0;j<n;j++){const v=(j/(n-1)-.5)*2,L=h*(1-Math.abs(v)*.4)*(.85+b*.3);leaf(p[0]+v*h*.12,p[1],-1.57+v*.5+sw,L,L*.1,heavy?(j%2?'#2f8a42':'#246f38'):'#7fbd58',heavy?'#6cc05c':'#a5d97c')}}}})};
   edge(false);
   g.globalAlpha=fade;const X=(o,di)=>(days[di].date.getDay()-3)*T+o.at,lo=Math.min(.27,TD*.9),D=o=>-TD+lo+o.z*(2*TD-lo-.07),tall=.62+.38*clamp(TD/.62,0,1);
-  if(near)for(const[o,di]of w.fl){const b=Q(X(o,di)+.025,0,D(o)),R=k*size(o.n);g.fillStyle='#1b11401c';g.beginPath();g.ellipse(b[0]+R*.2,b[1],R*.8,R*.24,0,0,7);g.fill()}
-  for(const[o,di]of w.fl){const oz=D(o),zz=z+oz,q=f/zz,se=days[di].se,sway=Math.sin(wind+o.s+z*.5)*.016,x=X(o,di),b=Q(x,0,oz),h=Q(x+o.lean+sway,(o.h*tall+size(o.n)*.95),oz),r=q*size(o.n);if(b[0]<-120||b[0]>W+120||r<.5)continue;
+  if(near)for(const[o,di]of w.fl){if(o.hide)continue;const b=Q(X(o,di)+.025,0,D(o)),R=k*size(o.n);g.fillStyle='#1b11401c';g.beginPath();g.ellipse(b[0]+R*.2,b[1],R*.8,R*.24,0,0,7);g.fill()}
+  for(const[o,di]of w.fl){const oz=D(o),zz=z+oz,q=f/zz,se=days[di].se,sway=Math.sin(wind+o.s+z*.5)*.016,x=X(o,di),b=Q(x,0,oz),pop=o.born?Math.min(1,(t-o.born)/520):1,h=Q(x+o.lean+sway,(o.h*tall+size(o.n)*.95)*(o.hide?o.grow:1),oz),r=q*size(o.n)*(pop<1?1+.45*Math.sin(pop*9.4)*(1-pop):1);
+   if(o.hide){const top=Q(x+o.lean+sway,o.h*tall+size(o.n)*.95,oz);o.px=[top[0],top[1],r];if(o.grow>.03&&q>22)stem(o,se,b,h,q*.62,q>38&&o.grow>.6);continue}
+   if(b[0]<-120||b[0]>W+120||r<.5)continue;
    if(r<3.2){const[a,b2,l]=SEA[se].pal[o.c%5];g.fillStyle=`hsl(${a} ${b2}% ${l}%)`;g.beginPath();g.arc(h[0],h[1],r,0,7);g.fill();continue}
    if(q>22)stem(o,se,b,h,q*.62,q>38);
    if(r<8)g.drawImage(sprite(se,o.c%5,o.n),h[0]-r,h[1]-r*.88,2*r,1.76*r);else{g.save();g.translate(...h);g.rotate(o.tilt+o.lean+sway*2);g.scale(1,o.face);g.drawImage(sprite(se,o.c%5,o.n),-r,-r,2*r,2*r);g.restore()}
@@ -680,8 +689,8 @@ function draw(t){
  g.globalAlpha=1;q=g.createLinearGradient(0,H-120,0,H);q.addColorStop(0,'#2a0f5500');q.addColorStop(1,'#2a0f5570');g.fillStyle=q;g.fillRect(0,H-120,W,120);
  hud(clamp(Math.round(s),0,weeks.length-1));
 }
-let seen='';function hud(k){const w=weeks[k],d=days[0],key=[k,d.f.length,days.length,+d.date].join();if(key===seen)return;seen=key;const md={month:'short',day:'numeric'};
- if(!k){const n=d.f.length,l=d.run?d.run[1]+1:0;$('day').textContent='Today, '+fmt(0,{weekday:'short',...md});$('sub').textContent=(n?n+(n===1?' flower':' flowers'):'Nothing planted yet')+(l>1?', '+l+' days in a row':'')}
+let seen='';function hud(k){const w=weeks[k],d=days[0],up=d.f.filter(o=>!o.hide).length,key=[k,up,days.length,+d.date].join();if(key===seen)return;seen=key;const md={month:'short',day:'numeric'};
+ if(!k){const n=up,l=d.run?d.run[1]+1:0;$('day').textContent='Today, '+fmt(0,{weekday:'short',...md});$('sub').textContent=(n?n+(n===1?' flower':' flowers'):'Nothing planted yet')+(l>1?', '+l+' days in a row':'')}
  else{const l=w.d.filter(i=>i!==null),n=l.filter(i=>days[i].f.length).length,a=days[l[0]].date,b=days[l.at(-1)].date;$('day').textContent=fmt(l[0],md)+' to '+(a.getMonth()===b.getMonth()?b.getDate():fmt(l.at(-1),md));$('sub').textContent=n?w.fl.length+' flowers over '+n+(n===1?' day':' days'):'No flowers this week'}
  drawMap(k?w.d.find(i=>i!==null)-3:0)}
 function drawMap(i=0){const c=$('mini'),w=30,h=c.clientHeight;if(!h)return;c.width=w*ratio;c.height=h*ratio;const m=c.getContext('2d');m.scale(ratio,ratio);const k=Math.min(h/days.length,14);m.beginPath();m.roundRect(9,h-k*days.length,18,k*days.length,9);m.save();m.clip();days.forEach((d,j)=>{m.fillStyle=['#9db7dc','#f08fb4','#2f8a45','#c9531c'][d.se];m.fillRect(9,h-(j+1)*k,18,k+.6)});m.restore();
@@ -697,12 +706,40 @@ $('now').onclick=()=>fly(0);$('best').onclick=()=>{const q=runs.reduce((a,b)=>b[
 $('map').onclick=e=>{const b=$('map').getBoundingClientRect(),k=Math.min(b.height/days.length,14);if(e.detail)fly(rowOf(clamp((b.bottom-e.clientY)/k|0,0,days.length-1)))};
 sc.onclick=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,h=hits.findLast(h=>Math.hypot(h[0]-x,h[1]-y)<Math.max(h[2],18));if(h)tip(h[3],h[4]);else $('tip').hidden=true};
 $('x').onclick=()=>box.close();
+/* ---- flowers arriving ---- */
+// They fall from the sky one after another, each to its own place in today's tile, where a stem comes up to meet it. The
+// mascot waters the spot until the first one comes, and jumps for each.
+let falling=[],pal=$('pet'),mood=x=>{for(const c of['water','happy'])pal.classList.remove(c);void pal.offsetWidth;if(x)pal.classList.add(x)};
+const drop=()=>{for(const f of falling){f.el?.remove();f.o.hide=false}falling=[];box.classList.remove('busy')};
+function arrive(land,opts){
+ drop();const T0=performance.now()+(calm.matches?0:1600);
+ falling=land.map((l,i)=>({...l,o:days[0].f.find(o=>o.key===l.k),i})).filter(f=>f.o);const n=falling.length,told=()=>{const b=document.createElement('b');b.textContent=n===1?'Your flower is planted':'All '+n+' flowers are planted';$('tip').replaceChildren(b,'Five new spots open at midnight.');$('tip').hidden=false};
+ if(!n)return;if(calm.matches){falling=[];told();return}
+ box.classList.add('busy');mood('water');
+ for(const f of falling){f.o.hide=true;f.o.grow=0;f.from=[rnd()*.8+.1,rnd()<.5?-1:1];const e=f.el=document.createElement('div'),v=document.createElementNS('http://www.w3.org/2000/svg','svg'),c=f.pic=document.createElement('canvas');e.className='fall';e.setAttribute('aria-hidden','true');v.setAttribute('viewBox',[-f.v,-f.v,2*f.v,2*f.v].join(' '));v.innerHTML=f.art;c.width=c.height=S;c.getContext('2d').drawImage(sprite(days[0].se,f.o.c%5,f.o.n),0,0);c.style.opacity=0;f.svg=v;e.append(v,c);box.append(e)}
+ let landed=0;const gap=Math.min(420,2400/n),ms=1700,step=t=>{
+  if(!box.open){drop();return}
+  if(!falling.length)return;
+  for(const f of falling){if(f.done)continue;const p=clamp((t-T0-f.i*gap)/ms,0,1);if(p<=0||!f.o.px)continue;
+   const[x,y,r]=f.o.px,e=1-(1-p)**2.2,turn=(1-p)*7*f.from[1],R=(1-e)*Math.min(W*.3,170)+Math.sin(p*3.14)*14,cx=W*f.from[0]+(x-W*f.from[0])*e,X=cx+Math.sin(turn)*R,Y=-80+(y+80)*e+Math.cos(turn)*R*.35*(1-p),k=.95*(1-p)+2*r/96*p,m=clamp((p-.5)/.35,0,1);      // on the way down it turns into this season's kind of flower
+   f.pic.style.opacity=m;f.svg.style.opacity=1-m*m;
+   f.o.grow=clamp((p-.45)/.5,0,1);f.el.style.opacity=Math.min(1,p*8);f.el.style.transform=`translate(${X-48}px,${Y-48}px) rotate(${turn*60}deg) scale(${k})`;
+   if(p===1){f.done=true;landed++;f.o.hide=false;f.o.born=t;f.el.remove();opts.ring?.(landed-1);if(!pal.classList.contains('happy')||landed===n)mood('happy');puff(x,y,f.o);
+    if(landed===n){setTimeout(()=>{if(!box.open)return;opts.end?.();mood('happy');told();box.classList.remove('busy');pal.style.left='50%'},650);falling=[]}}
+  }
+  if(falling.length)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function puff(x,y,o){const[h,s,l]=SEA[days[0].se].pal[o.c%5];for(let i=0;i<9;i++){const b=document.createElement('div'),a=i/9*6.283+rnd()*.5,r=34+rnd()*34;b.className='bit';b.style.cssText=`left:${x}px;top:${y}px;background:hsl(${h} ${s}% ${l}%)`;box.append(b);b.animate([{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:1,transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(${a*80}deg)`,offset:.45},{opacity:0,transform:`translate(${Math.cos(a)*r*1.2}px,${Math.sin(a)*r+60}px) rotate(${a*80+200}deg) scale(.7)`}],{duration:900+rnd()*400,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>b.remove()}}
 let was=-1;// Day tiles look square on the screen in the front row when a week fills the view, whatever the phone's size.
 const SQUARE=1,square=()=>{let a=.03,b=1;for(let j=0;j<24;j++){const m=(a+b)/2;(H*.73-100)*2*m/(4+m)/(W*(4-m)/WEEKV*T/4)<SQUARE?a=m:b=m}TD=a;PITCH=2*TD+.13;if(days.length)measure()};
 const fit=()=>{const i=days.length?at():0;ratio=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*ratio;cv.height=H*ratio;square();if(days.length)to(Math.max(0,i));seen=''};
 new ResizeObserver(()=>{if(box.open)fit()}).observe(box);
 let prev=0;const loop=t=>{if(!box.open)return;requestAnimationFrame(loop);if(document.hidden||t-prev<15)return;const s=at();if(calm.matches&&s===was&&seen)return;prev=t;was=s;draw(t)};
-return{isOpen:()=>box.open,open(history,nameOf){if(!box.open)box.showModal();build(history,nameOf);view=null;fit();trip++;to(0);seen='';was=-1;$('tip').hidden=true;$('best').hidden=weeks.length<3;requestAnimationFrame(loop)}};
+return{isOpen:()=>box.open,open(history,nameOf,opts={}){if(!box.open)box.showModal();drop();build(history,nameOf);
+ pal.className='pet '+(opts.kind||'');pal.innerHTML=opts.art||'';pal.style.left='50%';view=null;fit();trip++;to(0);seen='';was=-1;$('tip').hidden=true;$('best').hidden=weeks.length<3;
+ if(opts.land?.length){arrive(opts.land,opts);if(!calm.matches){box.animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:950,easing:'cubic-bezier(.3,.1,.2,1)'});
+  setTimeout(()=>{const p=days[0].f[0]?.px;if(p&&falling.length)pal.style.left=clamp(p[0]+16,70,W-60)+'px'},60)}}
+ requestAnimationFrame(loop)}};
 })();
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const tag=l=>TAG[l]||l;
@@ -1126,7 +1163,7 @@ function grow(p,k){
   if(!S.flower)return;
   const at=plot(p),f=garden[at]??={n:0,r:[]},gold=f.n>0&&Math.random()<.1;
   f.r.push(ringOf(at,f.n++,k,gold));f.r=f.r.slice(-RINGS);opening={at,gold};
-  const d=today().split('-').map(x=>x.padStart(2,'0')).join('-');(days[d]??={})[at]={n:f.n,r:f.r.at(-1)};saveGarden();
+  const d=dayKey();(days[d]??={})[at]={n:f.n,r:f.r.at(-1)};saveGarden();
 }
 const ONE=['First petals. Again?','You said it out loud. Again?','It’s growing already.'],MORE=['Another ring.','It’s filling out.','Growing nicely.','Again? Lovely.','Round it goes.'],any=a=>a[Math.random()*a.length|0];
 // The petals open while the recording plays back; with that switched off, on their own. Then a note and a few kind words.
@@ -1216,6 +1253,7 @@ const hush=()=>{if(bell.hasAttribute('src')){bell.pause();bell.removeAttribute('
 bell.onended=hush;
 const primeNotes=()=>{if(bellReady||!S.flower||!S.sounds)return;bellReady=true;bell.src=made.none??=wav(new Float32Array(800),8000,1);bell.play().catch(e=>{if(e.name==='NotAllowedError')bellReady=false})};
 function note(which,k=0){if(!S.sounds)return;bell.src=made[which+k]??=wav(TUNES[which](k),NOTE,1);bell.play().catch(()=>{})}
+const petArt=can=>`<svg viewBox="${S.mascot==='bat'?'0 30 400 315':'20 30 360 395'}">${$(S.mascot).innerHTML}${can===false?'':`<g class="can">${$('can').innerHTML}</g>`}</svg>`;
 function drawStage(rec,k){
   document.body.classList.toggle('fl',S.flower);const g=$('stage');g.hidden=!S.flower||view==='cards'&&!card();
   if(g.hidden)return;
@@ -1226,7 +1264,7 @@ function drawStage(rec,k){
   $('rings').textContent=n||'';if(n)$('rings').setAttribute('aria-label',n+(n===1?' recording':' recordings')+' of this phrase');else $('rings').removeAttribute('aria-label');
   if($('pet').dataset.kind!==S.mascot){
     $('pet').dataset.kind=S.mascot;$('pet').classList.remove('bat','koala');$('pet').classList.add(S.mascot);
-    $('pet').innerHTML=`<svg viewBox="${S.mascot==='bat'?'0 30 400 315':'20 30 360 395'}">${$(S.mascot).innerHTML}<g class="can">${$('can').innerHTML}</g></svg>`;
+    $('pet').innerHTML=petArt();
   }
   if(rec){if(!$('pet').classList.contains('water')){pet('water');pour()}}
   else if(mode==='orig'&&!loading){if(!$('pet').classList.contains('talk')){pet('talk');chat()}}else if(!cheer||!$('pet').classList.contains('happy'))pet('');
@@ -1240,12 +1278,20 @@ const FREE_CARDS=5,full=()=>!S.pro&&mine(S.learn).length>=FREE_CARDS;
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const done=()=>{if(S.day.d!==today()||!Array.isArray(S.day.said))S.day={d:today(),said:[]};return S.day.said};
 let won=0;
+// The day's flowers wait at the top until they are sent to the garden: {phrase: how many recordings it had when sent}. A phrase
+// said again after that has grown, so it can be sent again. Everything at the top starts empty at midnight, on the phone's clock.
+const sent=()=>{done();const x=S.day.sent;return x&&typeof x==='object'&&!Array.isArray(x)?x:S.day.sent={}};
+const dayKey=()=>today().split('-').map(x=>x.padStart(2,'0')).join('-');
+const waiting=()=>{const a=Object.keys(days[dayKey()]||{}).filter(k=>garden[k]&&sent()[k]!==garden[k].n),top=done();return a.sort((x,y)=>(top.indexOf(x)+1||99)-(top.indexOf(y)+1||99))};
+let onDay=today();
+const newDay=()=>{if(onDay===today())return;onDay=today();if(!mode&&!moving)draw()};
+(function midnight(){const n=new Date;setTimeout(()=>{newDay();midnight()},new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,1)-n)})();
 function earn(p){
   const said=done(),k=same(p.lang+'|'+p.text);if(said.length>=GOAL||said.includes(k))return;
   said.push(k);if(said.length===GOAL){won=DAILY;S.exp+=won}save();
 }
 const goal=()=>{const n=done().length;return[...Array(GOAL)].map((_,i)=>{
-  const f=S.flower&&garden[done()[i]];
+  const at=done()[i],f=S.flower&&garden[at]?.n!==sent()[at]&&garden[at];
   if(f){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');const v=across(f.n)+1;s.setAttribute('viewBox',[-v,-v,2*v,2*v].join(' '));s.dataset.at=done()[i];s.innerHTML=flower(f,1,0,5);return s}
   const d=document.createElement('i');if(i<n)d.className='on';return d}).concat(n<GOAL?n+' of '+GOAL+' today':'Done for today')};
 const hist=[];let top_=.02;
@@ -1446,7 +1492,7 @@ const toastIn=(f,t)=>{let p=f.querySelector('.say');if(!p){p=say('');p.setAttrib
 function startDeck(grid=S.flower){
   halt();const o=cardsIn(F.lang,F.set);
   for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
-  Object.assign(F,{order:o,i:0,back:false,run:F.run+1,grid,pick:false});gridAt=0;draw();
+  Object.assign(F,{order:o,i:0,back:false,run:F.run+1,grid,pick:false,ad:true});gridAt=0;draw();
 }
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const move=(from,to,ms,ease)=>still.matches?Promise.resolve():$('card').animate([{transform:from},{transform:to}],{duration:ms,easing:ease,fill:'none'}).finished.catch(()=>{});
@@ -1463,16 +1509,53 @@ async function next(){
   const sent=S.flower&&take()?plot():'';halt();forget(key());moving=true;const x=$('card').style.transform||'none';
   if(sent){blowAway(sent);$('bloom').innerHTML=''}
   await move(x,'translateX(-115%) rotate(-6deg)',170,'ease-in');
-  $('card').style.transform=$('bloom').style.transform='';F.i++;F.back=false;moving=false;if(F.pick){openGrid();if(sent){      // opening the grid stops all sound, so the jingle starts after it
+  $('card').style.transform=$('bloom').style.transform='';F.i++;F.back=false;moving=false;
+  // Picking cards from the grid ends too, once each of them has been said today.
+  if(F.pick&&sent){const all=cardsIn(F.lang,F.set),said=days[dayKey()]||{};if(waiting().length&&all.every(c=>said[same(c.bl+'|'+c.back)]))Object.assign(F,{pick:false,order:all,i:all.length,ad:true})}
+  if(F.pick){openGrid();if(sent){      // opening the grid stops all sound, so the jingle starts after it
     $('gridsay').textContent='Planted in your garden. Pick another.';note('send')}return}
   if(sent&&card())cheer={at:plot(),text:'Planted in your garden. Next one?'};draw();move('translateX(60%)','none',180,'ease-out');
 }
-// All of one's own cards are done and the person asks for another. That is the moment to offer Pro, if the deck is full.
-function pullMore(){
-  const c=$('card'),t=c.style.transform;c.style.transform='';move(t,'none',160,'ease-out');if(S.pro)return;
-  if(full()){openPro('You did all '+F.order.length+' of your '+name(F.lang)+' cards. Want more than '+FREE_CARDS+'?');return}
-  const go=row('Write a new card','',false,()=>{show('talk');$('text').focus()},'buy');go.firstElementChild.style.flex='none';
-  sheet('Add more cards',[say('You did all your cards. You can add '+(FREE_CARDS-mine(F.lang).length)+' more for free.'),go]);
+// After the last card come two more: what Pro adds, for people without it, then the flowers on their way to the garden.
+const ending=()=>S.pro||!F.ad?waiting().length?'send':Object.keys(sent()).length?'planted':'none':'ad';
+async function skipAd(){
+  if(moving)return;moving=true;const x=$('card').style.transform||'none';await move(x,'translateX(-115%) rotate(-6deg)',170,'ease-in');
+  $('card').style.transform='';F.ad=false;moving=false;draw();move('translateX(60%)','none',180,'ease-out');
+}
+function drawEnd(n){
+  const e=ending(),w=waiting().length,b=(t,fn,c)=>{const x=document.createElement('button');x.textContent=t;x.className=c||'';x.onclick=fn;return x};
+  const room=F.set==='mine'?FREE_CARDS-mine(F.lang).length:0;
+  const[ask,word,mean,...buttons]={
+    ad:room>0?['You finished all '+n+(n===1?' card':' cards'),'Room for '+room+' more','Free keeps '+FREE_CARDS+' cards of your own in each language. Pro has no limit, and opens every set.',b('Write a new card',()=>{show('talk');$('text').focus()},'main'),b('Go Pro',()=>openPro()),b('Skip',skipAd)]:['You finished all '+n+(n===1?' card':' cards'),'Want more card slots?','Free keeps '+FREE_CARDS+' cards of your own in each language. Pro has no limit, and opens every set.',b('Go Pro',()=>openPro(),'main'),b('Skip',skipAd)],
+    send:['You grew '+w+(w===1?' flower':' flowers')+' today',w===1?'Send it to your garden?':'Send them to your garden?','Swipe up, or tap the button.',b('Send to my garden',sendFlowers,'main')],
+    planted:['All done!','Today’s flowers are planted','Your five spots are empty again at midnight.',b('Visit my garden',()=>openField(),'main')],
+    none:['','All done!','Record a card, and its flower can go to your garden.'],
+  }[e];
+  $('ask').textContent=ask;$('ask').hidden=!ask;$('word').textContent=word;$('cmean').textContent=mean;$('cmean').hidden=false;$('ends').replaceChildren(...buttons);
+  if(e!=='ad'){const p=document.createElement('div');p.className='pet '+S.mascot+(e==='none'?'':' happy');p.innerHTML=petArt(false);p.setAttribute('aria-hidden','true');$('card').append(p)}
+}
+// The day's flowers leave their places at the top, circle together, and shoot up out of the screen. The field comes down
+// from above, and there they fall from the sky into today's spot.
+async function sendFlowers(){
+  const keys=waiting();if(!keys.length||moving)return;
+  halt();moving=true;const slots=document.querySelector('#cards .goal'),n=keys.length,all=keys.map(k=>{const r=(slots.querySelector('[data-at="'+CSS.escape(k)+'"]')||slots.children[GOAL-1]).getBoundingClientRect();return{k,x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,v:across(garden[k].n)+1,art:flower(garden[k],1,0,8)}});
+  for(const k of keys)sent()[k]=garden[k].n;save();
+  if(!still.matches){
+    const cx=innerWidth/2,cy=innerHeight*.42,R=Math.min(innerWidth*.27,150),big=n>7?58:76,up=1500,gone=700;
+    for(const f of all){f.el=document.createElementNS('http://www.w3.org/2000/svg','svg');f.el.setAttribute('viewBox',[-f.v,-f.v,2*f.v,2*f.v].join(' '));f.el.setAttribute('class','fly');f.el.setAttribute('aria-hidden','true');f.el.style.cssText=`left:0;top:0;width:${big}px;height:${big}px`;f.el.innerHTML=f.art;document.body.append(f.el)}
+    slots.replaceChildren(...goal().slice(0,GOAL));$('card').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(40px) scale(.94)'}],{duration:500,easing:'ease-in',fill:'forwards'}).id='gone';
+    note('send');
+    await new Promise(ok=>{const t0=performance.now(),step=t=>{
+      const ms=Math.max(0,t-t0);let left=0;
+      all.forEach((f,i)=>{
+        const own=Math.max(0,ms-i*45),g=Math.min(1,own/800),e=g<.5?4*g**3:1-(2-2*g)**3/2,u=Math.min(1,Math.max(0,own-up+300)/gone),a=i/n*6.283-1.57+(ms/1000)**1.7*2.6;
+        const r=(n>1?R:R*.35)*(1-u*.75),x=f.x+(cx+Math.cos(a)*r-f.x)*e,y=f.y+(cy+Math.sin(a)*r*.8-f.y)*e+60*Math.sin(Math.min(1,u*2.2)*3.14)*(u<.46?1:0)-u**2.6*(cy+R+big);
+        f.el.style.transform=`translate(${x-big/2}px,${y-big/2}px) rotate(${ms*.16+i*40}deg) scale(${(f.w/big+(1-f.w/big)*e)*(1-u*.35)})`;if(u<1)left++;
+      });
+      left?requestAnimationFrame(step):ok()};requestAnimationFrame(step)});
+    all.forEach(f=>f.el.remove());$('card').getAnimations().forEach(a=>a.id==='gone'&&a.cancel());
+  }
+  moving=false;openField(days,all);
 }
 // The flower of a card done before is still there, so it can be watered again.
 async function previous(){
@@ -1579,17 +1662,18 @@ function drawCards(rec,k){
   const c=card(),n=F.order.length,b=F.back;
   $('count').textContent=c?F.i+1+' of '+n:'';
   $('all').hidden=!S.flower||!n;$('all').children[1].textContent=c&&!F.pick?F.i+1+' of '+n:'All cards';$('all').setAttribute('aria-label',(c&&!F.pick?F.i+1+' of '+n+'. ':'')+'See all cards');$('pen').hidden=!S.flower||!c||rec;nudge(!!c&&b&&!mode);
-  $('card').classList.toggle('end',!c);$('bin').hidden=!c||!b||F.set!=='mine';
+  $('card').classList.toggle('end',!c);$('card').querySelector('.pet')?.remove();$('ends').hidden=c||!n||!S.flower;$('bin').hidden=!c||!b||F.set!=='mine';
   $('ask').textContent=c?(b?'':'Say it in '+name(c.bl)):'';$('ask').hidden=!$('ask').textContent;
   const w=$('word');
   if(!w.querySelector('mark')||!mode||!b)w.textContent=c?(b?c.back:c.front):n?'All done!':'No flashcards yet';
   w.lang=c?tag(b?c.bl:c.fl):'';w.classList.toggle('long',w.textContent.length>60);
   $('crom').textContent=S.spell&&c&&b?c.rom:'';$('crom').hidden=!$('crom').textContent;
-  $('cmean').textContent=c?(b?c.front:''):n?'You went through '+'your '+n+(n===1?' card.':' cards.')+(S.flower?F.set==='mine'&&!S.pro?' Swipe left for more, or right to go back.':' Swipe right to go back.':''):'Translate a phrase in '+name(F.lang)+', then tap the plus to save it here.';$('cmean').hidden=!$('cmean').textContent;
+  $('cmean').textContent=c?(b?c.front:''):n?'You went through '+'your '+n+(n===1?' card.':' cards.')+'':'Translate a phrase in '+name(F.lang)+', then tap the plus to save it here.';$('cmean').hidden=!$('cmean').textContent;
   $('cwave').hidden=!(rec&&sig||mode==='mine');           // only while it shows something
   $('hint').textContent=!c?'':MIC()||(rec?'Recording':'Swipe left for a new card.');$('hint').classList.toggle('live',rec);$('hint').hidden=mode==='mine';
   // One job per button. The correct audio can only be heard once the card is turned. Only a swipe brings a new card.
   const f=$('ref'),on=mode==='orig'&&!twice;f.hidden=!c||!b;f.disabled=rec;f.classList.toggle('on',on);const w_=on&&loading;f.classList.toggle('wait',w_);ic(f,w_?'load':on?'stop':'spk');f.lastElementChild.textContent=w_?'Loading':on?'Stop':'Hear '+(c?name(c.bl):'');
+  if(!c&&n&&S.flower)drawEnd(n);
   if(!c){dock('left','','cards',S.flower?'All cards':'Sets',S.flower?openGrid:openMenu);dock('right','','flip','Again',()=>startDeck(false),!cardsIn(F.lang,F.set).length);return}
   if(twoEnds())dock('left','','stop','Just me',()=>stopRec(false));
   else dock('left',twice?'':'mine','play','Play',()=>play('mine'),!k||rec);
@@ -1705,13 +1789,13 @@ function choose(role,l){
 function openLang(role){sheet(role==='learn'?'I’m learning':'I speak',Object.keys(LANGS).map(l=>{const b=row(name(l),'',l===S[role],()=>choose(role,l));b.prepend(flag(l));return b}))}
 function use(o){halt();S.known=o.from===S.learn?o.to:o.from;seq++;abort?.abort();clearTimeout(deb);busy='';Object.assign(S,{det:''},o);orient();stale=false;keep();view='talk';$('dlg').close();save();draw();warmUp()}
 // Flowers are kept under a phrase without spaces or marks, so look up how it is written.
-function openField(history=days){
+function openField(history=days,land){
   const names=new Map(),add=(l,t)=>{if(t)names.set(same(l+'|'+t),t)};
   for(const l in LANGS){BANK[l]?.forEach(x=>add(l,x[0]));add(l,SEED[l]?.[0]);for(const s of Object.values(SETS))s.cards[l].forEach(x=>add(l,Array.isArray(x)?x[0]:x));STARTER[l]?.forEach(x=>add(l,x[0]))}
   for(const e of S.past){add(e.from,e.text);add(e.to,e.out)}
   for(const c of deck.values())add(c.bl,c.back);
   add(S.learn,both().text);
-  halt();draw();$('dlg').close();field.open(history,k=>names.get(k)||k.split('|')[1]);
+  halt();draw();$('dlg').close();field.open(history,k=>names.get(k)||k.split('|')[1],{land,kind:S.mascot,art:petArt(),ring:i=>note('ring',[0,2,4,7,9,12][Math.min(i,5)]),end:()=>note('day')});
 }
 // For testing only: a made-up year with gaps, so the field can be seen full. Nothing is saved.
 function sampleYear(){
@@ -1750,10 +1834,10 @@ $('bin').onclick=e=>{
 // Swipe: the card follows the finger; far enough to the left brings the next one.
 {let x0=0,y0=0,dx=0,down=false,drag=false;const c=$('card'),z=$('cards');
 z.onpointerdown=e=>{if(!card()&&!(S.flower&&F.i)||moving||mode==='rec'||e.target.closest('button'))return;down=true;drag=false;dx=0;clearTimeout(leaning);x0=e.clientX;y0=e.clientY};
-z.onpointermove=e=>{if(!down)return;dx=e.clientX-x0;if(!drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0)*(S.flower?.6:1)){drag=true;try{z.setPointerCapture(e.pointerId)}catch{}}if(drag){const d=dx<0?(card()?dx:dx*.35):S.flower&&F.i?dx:dx*.2;c.style.transform='translateX('+d+'px) rotate('+d/40+'deg)';if(S.flower)$('bloom').style.transform='translateX('+d+'px) rotate('+d/6+'deg)'}};
-const up=e=>{if(!down)return;down=false;if(drag){if(e.type==='pointerup'&&dx<(S.flower?-50:-70)&&card())next();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.set==='mine')pullMore();else if(e.type==='pointerup'&&dx>50&&S.flower&&F.i)previous();else{const t=c.style.transform;nudge(!!card()&&F.back&&!mode);c.style.transform=$('bloom').style.transform='';move(t,'none',160,'ease-out')}}};
+z.onpointermove=e=>{if(!down)return;dx=e.clientX-x0;if(!card()&&Math.abs(e.clientY-y0)>10)try{z.setPointerCapture(e.pointerId)}catch{}if(!drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0)*(S.flower?.6:1)){drag=true;try{z.setPointerCapture(e.pointerId)}catch{}}if(drag){const d=dx<0?(card()?dx:dx*.35):S.flower&&F.i?dx:dx*.2;c.style.transform='translateX('+d+'px) rotate('+d/40+'deg)';if(S.flower)$('bloom').style.transform='translateX('+d+'px) rotate('+d/6+'deg)'}};
+const up=e=>{if(!down)return;down=false;if(!drag&&e.type==='pointerup'&&e.clientY-y0<-50&&S.flower&&!card()&&F.order.length&&ending()==='send'){sendFlowers();return}if(drag){if(e.type==='pointerup'&&dx<(S.flower?-50:-70)&&card())next();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.order.length&&ending()==='ad')skipAd();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.order.length&&ending()==='send'){c.style.transform='';sendFlowers()}else if(e.type==='pointerup'&&dx>50&&S.flower&&F.i)previous();else{const t=c.style.transform;nudge(!!card()&&F.back&&!mode);c.style.transform=$('bloom').style.transform='';move(t,'none',160,'ease-out')}}};
 z.onpointerup=up;z.onpointercancel=up;}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode){halt();draw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay();if(document.hidden&&mode){halt();draw()}});
 const ro=new ResizeObserver(()=>{if(!mode)wave(-1)});ro.observe($('wave'));ro.observe($('cwave'));
 
 const start=d=>{load(d);if(d?.garden)readGarden(d.garden);if(d?.days)readDays(d.days);look();stale=!!S.text.trim()&&!S.out;draw();readVoices();if(phone)warmUp();if(stale&&!inClaude)unasked()};
