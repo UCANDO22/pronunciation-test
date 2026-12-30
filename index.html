@@ -96,7 +96,7 @@ main{flex:1;overflow-x:clip;background:var(--brand);color:#fff;padding-block:14p
 #add:disabled{opacity:.4;cursor:default}
 #cards{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ask{display:grid;gap:14px;padding:8px}
-.ask input{height:52px;border:0;border-radius:12px;background:var(--fill);padding:0 14px;font-size:18px}
+.ask input,.ask select{width:100%;color:inherit;height:52px;border:0;border-radius:12px;background:var(--fill);padding:0 14px;font-size:18px}
 .list .ask button{background:var(--brand);color:#fff;font-weight:600;justify-content:center;border-radius:26px;min-height:52px}
 #count{text-align:center;font-size:18px;font-weight:600;min-height:28px;margin-bottom:10px;font-variant-numeric:tabular-nums}
 #card{position:relative;background:var(--bg);color:var(--ink);border-radius:28px;min-height:min(44vh,380px);padding:48px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px #0003}
@@ -170,7 +170,7 @@ dialog[open]{display:flex;flex-direction:column}
 #nudge{position:absolute;left:14px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;background:var(--brand);color:#fff;place-items:center;animation:beck .7s ease-in-out infinite alternate}#nudge:not([hidden]){display:grid}@keyframes beck{to{transform:translateX(-9px)}}
 #gridsay{margin:0 0 10px;font-size:18px;font-weight:600}
 .gridbar{display:flex;gap:8px;margin-bottom:12px}
-.gridbar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--brand2);font-weight:600}.gridbar svg{width:18px;height:18px}
+.gridbar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--brand2);font-weight:600}.gridbar svg{width:18px;height:18px}#deckpen{margin-inline-start:auto;width:44px;padding:0;justify-content:center;flex:none}#deckpen[hidden]{display:none}.list .tiles .new{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.list .tiles .new small{color:var(--soft)}
 #tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #tiles button{display:grid;grid-template-rows:auto 1fr auto;gap:2px;min-height:116px;padding:14px 14px 10px;border-radius:20px;background:var(--bg);color:var(--ink);text-align:start;box-shadow:0 4px 14px #0002;touch-action:pan-y}
 #tiles b{font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}#tiles span{color:var(--soft);word-break:keep-all;overflow-wrap:anywhere}
@@ -321,7 +321,7 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <main id="cards" hidden><div class="wrap">
 <div id="count" aria-live="polite"></div><button id="all" hidden><svg><use href="#i-cards"/></svg><span></span></button>
 <div class="goal"></div>
-<div id="grid" hidden><p id="gridsay" role="status"></p><div class="gridbar"><button id="mix"><svg><use href="#i-again"/></svg>Shuffle all</button><button id="peek"></button></div><div id="tiles"></div></div>
+<div id="grid" hidden><p id="gridsay" role="status"></p><div class="gridbar"><button id="mix"><svg><use href="#i-again"/></svg>Shuffle all</button><button id="peek"></button><button id="deckpen" aria-label="Rename or delete this deck" hidden><svg><use href="#i-pen"/></svg></button></div><div id="tiles"></div></div>
 <div id="card"><button class="icon" id="pen" aria-label="Edit this card" hidden><svg><use href="#i-pen"/></svg></button><div id="nudge" aria-hidden="true" hidden><svg><use href="#i-back"/></svg></div><button class="icon" id="bin" aria-label="Remove this card"><svg><use href="#i-bin"/></svg></button>
 <div id="ask"></div><p id="word" dir="auto"></p><p id="crom" dir="auto"></p><p id="cmean" dir="auto"></p>
 <button id="ref"><svg><use href="#i-spk"/></svg><span></span></button><div id="ends" hidden></div></div>
@@ -1374,13 +1374,21 @@ const find=k=>{const s=same(k);return mine(k.split('|')[0]).find(c=>same(c.k)===
 const learning=()=>S.learn;
 // The phrase on the practice screen, in the language being learned and in the known one.
 const both=()=>S.from===S.learn?{text:S.text.trim(),rom:S.srcrom,mean:S.out}:{text:S.out,rom:S.rom,mean:S.text.trim()};
-// Every set for a language, in menu order. 'mine' is the person's own; the rest come with the app and can't be changed.
-const setName=id=>id==='mine'?'Your cards':id==='first'?'First phrases':SETS[id].name;
-const setIds=l=>['mine',...Object.keys(SETS).filter(i=>SETS[i].free),...(STARTER[l]?['first']:[]),...Object.keys(SETS).filter(i=>!SETS[i].free)];
+// Decks the person made: {id, l: language, name, at, p}. A card says which one it is in with c.d; without one, or when
+// its deck is gone, it is in 'mine' (Your cards). The free limit counts the cards in all of them together.
+let decks=new Map();
+const decksIn=l=>[...decks.values()].filter(d=>d.l===l).sort((a,b)=>a.at-b.at);
+const deckOf=c=>decks.get(c.d)?.l===c.bl?c.d:'mine';
+const ownSet=id=>id==='mine'||decks.has(id);
+const okDeck=d=>d&&typeof d.id==='string'&&/^d-/.test(d.id)&&typeof d.name==='string'&&d.name.trim()&&LANGS[d.l];
+const cleanDeck=d=>({id:d.id,l:d.l,name:d.name,at:+d.at||0});
+// Every set for a language, in menu order. 'mine' and the decks are the person's own; the rest come with the app and can't be changed.
+const setName=id=>id==='mine'?'Your cards':decks.has(id)?decks.get(id).name:id==='first'?'First phrases':SETS[id]?.name||'Your cards';
+const setIds=l=>['mine',...decksIn(l).map(d=>d.id),...Object.keys(SETS).filter(i=>SETS[i].free),...(STARTER[l]?['first']:[]),...Object.keys(SETS).filter(i=>!SETS[i].free)];
 const ICON={mine:'cards',first:'star',numbers:'num',greetings:'talk',food:'food',places:'pin',travel:'plane'};
 const locked=id=>!S.pro&&!!SETS[id]&&!SETS[id].free&&!S.open.includes(id);
 function cardsIn(l,id){
-  if(id==='mine')return mine(l);
+  if(id==='mine'||!SETS[id]&&id!=='first')return mine(l).filter(c=>deckOf(c)===id);
   if(id==='first')return STARTER[l].map(([back,rom,front])=>({k:l+'|'+back,front,fl:'en',back,bl:l,rom}));
   const c=SETS[id].cards,known=l===S.known?S.learn:S.known,t=x=>Array.isArray(x)?x[0]:x;
   return c[l].map((x,i)=>({k:l+'|'+t(x),front:t(c[known][i]),fl:known,back:t(x),bl:l,rom:Array.isArray(x)?x[1]:l==='ko'?korean(x):l==='ru'?russian(x):''}));
@@ -1390,11 +1398,12 @@ const F={lang:'ko',set:'mine',order:[],i:0,back:false,run:0,grid:false,pick:fals
 const card=()=>view==='cards'&&!F.grid?F.order[F.i]:null;      // none while choosing from the grid
 const docId=k=>{let a=5381,b=52711;for(const c of k){const x=c.codePointAt(0);a=(a*33^x)>>>0;b=(b*31+x)>>>0}return'c'+a.toString(36)+b.toString(36)};
 const okCard=c=>c&&typeof c.front==='string'&&typeof c.back==='string'&&c.back&&LANGS[c.fl]&&LANGS[c.bl];
-const clean=c=>({k:c.bl+'|'+c.back,front:c.front,fl:c.fl,back:c.back,bl:c.bl,rom:typeof c.rom==='string'?c.rom:'',at:+c.at||0});
+const clean=c=>({k:c.bl+'|'+c.back,front:c.front,fl:c.fl,back:c.back,bl:c.bl,rom:typeof c.rom==='string'?c.rom:'',at:+c.at||0,...(typeof c.d==='string'?{d:c.d}:{})});
 let stored=true;
-const saveDeck=()=>{try{put('echo.deck',JSON.stringify({cards:[...deck.values()],gone}));stored=true}catch{stored=false}};
-try{const d=JSON.parse(localStorage.getItem('echo.deck'));for(const c of d?.cards||[])if(okCard(c)){const x=clean(c);if(c.p)x.p=1;deck.set(x.k,x)}if(Array.isArray(d?.gone))gone=d.gone;}catch{}
+const saveDeck=()=>{try{put('echo.deck',JSON.stringify({cards:[...deck.values()],decks:[...decks.values()],gone}));stored=true}catch{stored=false}};
+try{const d=JSON.parse(localStorage.getItem('echo.deck'));for(const c of d?.cards||[])if(okCard(c)){const x=clean(c);if(c.p)x.p=1;deck.set(x.k,x)}for(const c of Array.isArray(d?.decks)?d.decks:[])if(okDeck(c)){const x=cleanDeck(c);if(c.p)x.p=1;decks.set(x.id,x)}if(Array.isArray(d?.gone))gone=d.gone;}catch{}
 const upload=async c=>{const{p,k,...d}=c;try{await cloud.doc(docId(k)).set(d);if(deck.get(k)===c){delete c.p;saveDeck()}}catch{toast(stored?'Saved on this device only for now.':'This card could not be saved. Try again.')}};
+const uploadDeck=async x=>{const{p,...d}=x;try{await cloud.doc(docId(x.id)).set(d);if(decks.get(x.id)===x){delete x.p;saveDeck()}}catch{toast(stored?'Saved on this device only for now.':'This deck could not be saved. Try again.')}};
 const erase=async k=>{try{await cloud.doc(docId(k)).delete();gone=gone.filter(x=>x!==k);saveDeck()}catch{}};
 async function connect(){
   const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
@@ -1402,12 +1411,14 @@ async function connect(){
   const col=db.collection('data/users/'+id);let first=true;
   col.onSnapshot(s=>{
     if(s.metadata?.fromCache)return;
-    const next=new Map();
-    for(const d of s.docs){const c=d.data();if(okCard(c)){const x=clean(c);if(!gone.includes(x.k))next.set(x.k,x)}}
-    for(const[k,c]of deck)if(c.p&&!next.has(k))next.set(k,c);
-    deck=next;cloud=col;saveDeck();
-    if(first){first=false;for(const k of[...gone])erase(k);for(const c of deck.values())if(c.p)upload(c);}
-    if(view==='cards'&&F.set==='mine'&&!mode&&!F.i&&!F.back&&!take()&&!F.pick&&F.order.length!==mine(F.lang).length)startDeck(F.grid);else if(!mode)draw();
+    const next=new Map(),nextDecks=new Map();
+    for(const d of s.docs){const c=d.data();if(okCard(c)){const x=clean(c);if(!gone.includes(x.k))next.set(x.k,x)}else if(okDeck(c)&&!gone.includes(c.id))nextDecks.set(c.id,cleanDeck(c))}
+    for(const[k,c]of deck)if(c.p)next.set(k,c);         // changed here and not sent yet
+    for(const[k,c]of decks)if(c.p)nextDecks.set(k,c);
+    deck=next;decks=nextDecks;cloud=col;saveDeck();
+    if(first){first=false;for(const k of[...gone])erase(k);for(const d of decks.values())if(d.p)uploadDeck(d);for(const c of deck.values())if(c.p)upload(c);}
+    if(view==='cards'&&!setIds(F.lang).includes(F.set)&&!mode){F.set='mine';startDeck()}      // deleted on another device
+    else if(view==='cards'&&ownSet(F.set)&&!mode&&!F.i&&!F.back&&!take()&&!F.pick&&F.order.length!==cardsIn(F.lang,F.set).length)startDeck(F.grid);else if(!mode)draw();
   },()=>{});
 }
 // The plus works as soon as there is a phrase: it translates first when that hasn't happened yet.
@@ -1420,20 +1431,57 @@ async function toggleCard(){
     await(busy&&job||translate());adding=false;
     if(S.text!==text){draw();return}
     if(stale||!S.out){draw();askMeaning();return}
-    if(find(S.learn+'|'+both().text)){draw();toast('Already in Your cards.');return}
+    if(find(S.learn+'|'+both().text)){draw();toast('Already in '+setName(deckOf(find(S.learn+'|'+both().text)))+'.');return}
   }
   const p=both(),k=S.learn+'|'+p.text;
   const old=find(k);
   if(!old&&full()){draw();openPro('You have '+FREE_CARDS+' '+name(S.learn)+' cards of your own, which is the free limit.');return}
-  if(old){drop(old.k);toast('Removed from Your cards.')}
-  else{
-    const c={k,front:p.mean,fl:S.known,back:p.text,bl:S.learn,rom:p.rom||'',at:Date.now()};
+  if(old){toast('Removed from '+setName(deckOf(old))+'.');drop(old.k);draw();return}
+  whichDeck(d=>{
+    const c={k,front:p.mean,fl:S.known,back:p.text,bl:S.learn,rom:p.rom||'',at:Date.now(),...(d==='mine'?{}:{d})};
     if(inClaude)c.p=1;
     gone=gone.filter(x=>x!==k);deck.set(k,c);saveDeck();if(cloud)upload(c);
     if(!inClaude)navigator.storage?.persist?.().catch(()=>{});
-    toast(stored||cloud?'Added to Your cards.':'This browser can’t keep cards after you close the page.');
-  }
-  draw();
+    toast(stored||cloud?'Added to '+setName(d)+'.':'This browser can’t keep cards after you close the page.');draw();
+  });
+}
+// ---------- the person's own decks ----------
+// Where the next new card goes when it was started from inside a deck. Otherwise the person is asked, once they have a deck.
+let into=null;
+const newCard=()=>{if(full())return openPro('You have '+FREE_CARDS+' '+name(S.learn)+' cards of your own, which is the free limit.');const d=F.set;show('talk');if(ownSet(d))into=d;$('text').focus()};
+function whichDeck(then){
+  const l=S.learn,own=decksIn(l),go=d=>{$('dlg').close();then(d)};
+  if(into==='mine'||decks.get(into)?.l===l)return then(into);
+  if(!own.length)return then('mine');
+  const count=id=>{const n=cardsIn(l,id).length;return n+(n===1?' card':' cards')};
+  draw();sheet('Add to which deck?',[...['mine',...own.map(d=>d.id)].map(id=>row(setName(id),count(id),false,()=>go(id),'big')),row('New deck','',false,()=>openDeck(null,go),'big')]);
+}
+// Make a deck, or change the name of one.
+function openDeck(d,then=id=>show('cards',id)){
+  const f=document.createElement('form'),a=document.createElement('label'),i=document.createElement('input'),b=document.createElement('button'),l=d?d.l:S.learn;
+  i.value=d?d.name:'';i.maxLength=40;i.autocomplete='off';i.dir='auto';i.placeholder='Work, family, K-dramas…';a.append('Name of the deck',i);b.textContent=d?'Save name':'Make deck';b.disabled=!d;i.oninput=()=>b.disabled=!i.value.trim();
+  f.className='ask';f.append(a,b);
+  f.onsubmit=e=>{
+    e.preventDefault();const n=i.value.trim().replace(/\s+/g,' ');if(!n)return;
+    if(setIds(l).some(id=>id!==d?.id&&setName(id).toLowerCase()===n.toLowerCase())){toastIn(f,'You already have a deck with this name.');return}
+    const x={id:d?d.id:'d-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),l,name:n,at:d?d.at:Date.now()};if(inClaude)x.p=1;
+    decks.set(x.id,x);saveDeck();if(cloud)uploadDeck(x);
+    if(d){$('dlg').close();draw();toast('Deck renamed.')}else then(x.id);
+  };
+  sheet(d?'Edit deck':'New '+name(l)+' deck',[f,...(d?[row('Delete this deck','',false,()=>askDropDeck(d),'opt bad')]:[])]);if(!d)i.focus();
+}
+function askDropDeck(d){
+  const cs=cardsIn(d.l,d.id),n=cs.length,these=n===1?'its card':'its '+n+' cards';
+  const go=keep=>()=>{
+    for(const c of cs)if(keep)moveCard(c,'mine',false);else drop(c.k);
+    decks.delete(d.id);if(inClaude)gone.push(d.id);saveDeck();if(cloud)erase(d.id);
+    show('cards','mine');toast(n&&keep?'Deck deleted. Its cards are in Your cards.':'Deck deleted.')};
+  const btn=(t,fn,c)=>{const b=row(t,'',false,fn,c);if(c==='buy no')b.firstElementChild.style.flex='none';return b};
+  sheet('Delete “'+d.name+'”?',n?[say('What should happen to '+these+'?'),btn('Delete the deck, keep '+these,go(true),'big'),btn('Delete the deck and '+these,go(false),'opt bad'),btn('Cancel',()=>openDeck(d),'big')]
+    :[say('This deck is empty.'),btn('Delete deck',go(false),'buy no'),btn('Cancel',()=>openDeck(d),'big')]);
+}
+function moveCard(c,to,keep=true){
+  const{d,p,...n}=deck.get(c.k)||c;if(to!=='mine')n.d=to;if(inClaude)n.p=1;deck.set(n.k,n);if(keep)saveDeck();if(cloud)upload(n);
 }
 // Translation failed: let the person type the other side, so the card is never lost.
 function askMeaning(){
@@ -1473,7 +1521,8 @@ function drawGrid(){
     if(S.peek){const a=document.createElement('span');a.textContent=c.back;a.lang=tag(c.bl);a.dir='auto';b.append(a)}
     if(f){const v=across(f.n)+1;d.innerHTML=`<svg viewBox="${-v} ${-v} ${2*v} ${2*v}" aria-hidden="true">${flower(f,1,0,5)}</svg>`;d.append(f.n)}
     b.append(d);b.setAttribute('aria-label',c.front+(S.peek?', '+c.back:'')+(f?', '+f.n+(f.n===1?' recording':' recordings'):''));b.onclick=()=>pick(c);return b});
-  if(F.set==='mine'){const b=document.createElement('button');b.className='new';b.append(icon('plus'),'New card');b.onclick=()=>{if(full())return openPro('You have '+FREE_CARDS+' '+name(S.learn)+' cards of your own, which is the free limit.');show('talk');$('text').focus()};out.push(b)}
+  $('deckpen').hidden=!decks.has(F.set);
+  if(ownSet(F.set)){const b=document.createElement('button');b.className='new';b.append(icon('plus'),'New card');b.onclick=newCard;out.push(b)}
   $('tiles').replaceChildren(...out);
 }
 // Change a card. One that came with the app stays as it is: the person's version becomes a card of their own.
@@ -1493,24 +1542,27 @@ function openEdit(c){
     }catch(e){if(f.isConnected)toastIn(f,e.code==='not_granted'?'Allow this page to ask Claude to turn on translation.':e.message||'Translation failed. Try again.')}
     busy='';label();
   };
-  ok.textContent='Save card';f.className='ask';f.append(la,turn,lb,ok);label();
+  // Which deck it is in, once there is more than one to choose from.
+  const was=own?deckOf(deck.get(c.k)):'mine',ds=decksIn(c.bl),pickD=document.createElement('select'),lc=document.createElement('label');lc.append(own?'Deck':'Save it to',pickD);
+  pickD.append(...['mine',...ds.map(d=>d.id)].map(id=>new Option(setName(id),id,false,id===was)));
+  ok.textContent='Save card';f.className='ask';f.append(la,turn,lb,...(ds.length?[lc]:[]),ok);label();
   f.onsubmit=e=>{
     e.preventDefault();const b=back.value.trim(),a=front.value.trim();if(!a||!b)return;
     const k=c.bl+'|'+b,twin=find(k);
-    if(!own&&a===c.front&&b===c.back){$('dlg').close();return}
+    if(!own&&a===c.front&&b===c.back&&pickD.value==='mine'){$('dlg').close();return}
     if(twin&&!(own&&twin.k===c.k)){toastIn(f,'You already have this card.');return}
     if(!own&&full()){openPro('You have '+FREE_CARDS+' '+name(c.bl)+' cards of your own, which is the free limit.');return}
-    const n={k,front:a,fl:c.fl,back:b,bl:c.bl,rom:b===romFor?rom:c.bl==='ko'?korean(b):c.bl==='ru'?russian(b):'',at:own&&deck.get(c.k).at||Date.now()};if(inClaude)n.p=1;
+    const n={k,front:a,fl:c.fl,back:b,bl:c.bl,rom:b===romFor?rom:c.bl==='ko'?korean(b):c.bl==='ru'?russian(b):'',at:own&&deck.get(c.k).at||Date.now(),...(pickD.value==='mine'?{}:{d:pickD.value})};if(inClaude)n.p=1;
     // Keep its place in the deck and in this round.
     const at=F.order.findIndex(x=>x.k===c.k),here=card()?.k===c.k;if(here)forget(key());
     deck=new Map(own?[...deck].map(([x,v])=>x===c.k?[k,n]:[x,v]):[...deck,[k,n]]);
     if(own&&c.k!==k){if(inClaude)gone.push(c.k);if(cloud)erase(c.k)}
     gone=gone.filter(x=>x!==k);saveDeck();if(cloud)upload(n);
-    if(at>=0)F.order[at]=n;if(here)F.back=false;
+    if(at>=0)F.order[at]=n;if(here)F.back=false;const to=setName(pickD.value);
     $('dlg').close();draw();
-    toast(own?'Card changed.':'Saved to Your cards.');
+    toast(own?pickD.value===was?'Card changed.':'Moved to '+to+'.':'Saved to '+to+'.');
   };
-  const out=[];if(!own)out.push(say('This card came with the app. Your version will be saved to Your cards.'));out.push(f);
+  const out=[];if(!own)out.push(say('This card came with the app. Your version will be saved to '+(ds.length?'the deck you choose.':'Your cards.')));out.push(f);
   if(own)out.push(row('Delete this card','',false,()=>{const at=F.order.findIndex(x=>x.k===c.k);if(card()?.k===c.k){forget(key());F.back=false;F.run++}drop(c.k);if(at>=0){F.order.splice(at,1);if(at<F.i)F.i--}$('dlg').close();draw();toast('Card removed.')},'opt bad'));
   sheet('Edit card',out);
 }
@@ -1551,9 +1603,9 @@ async function skipAd(){
 }
 function drawEnd(n){
   const e=ending(),w=waiting().length,b=(t,fn,c)=>{const x=document.createElement('button');x.textContent=t;x.className=c||'';x.onclick=fn;return x};
-  const room=F.set==='mine'?FREE_CARDS-mine(F.lang).length:0;
+  const room=ownSet(F.set)?FREE_CARDS-mine(F.lang).length:0;
   const[ask,word,mean,...buttons]={
-    ad:room>0?['You finished all '+n+(n===1?' card':' cards'),'Room for '+room+' more','Free keeps '+FREE_CARDS+' cards of your own in each language. Pro has no limit, and opens every set.',b('Write a new card',()=>{show('talk');$('text').focus()},'main'),b('Go Pro',()=>openPro()),b('Skip',skipAd)]:['You finished all '+n+(n===1?' card':' cards'),'Want more card slots?','Free keeps '+FREE_CARDS+' cards of your own in each language. Pro has no limit, and opens every set.',b('Go Pro',()=>openPro(),'main'),b('Skip',skipAd)],
+    ad:room>0?['You finished all '+n+(n===1?' card':' cards'),'Room for '+room+' more','Free keeps '+FREE_CARDS+' cards of your own in each language. Pro has no limit, and opens every set.',b('Write a new card',newCard,'main'),b('Go Pro',()=>openPro()),b('Skip',skipAd)]:['You finished all '+n+(n===1?' card':' cards'),'Want more card slots?','Free keeps '+FREE_CARDS+' cards of your own in each language. Pro has no limit, and opens every set.',b('Go Pro',()=>openPro(),'main'),b('Skip',skipAd)],
     send:['You grew '+w+(w===1?' flower':' flowers')+' today',w===1?'Send it to your garden?':'Send them to your garden?','Swipe up, or tap the button.',b('Send to my garden',sendFlowers,'main')],
     planted:['All done!','Today’s flowers are planted','Your five spots are empty again at midnight.',b('Visit my garden',()=>openField(),'main')],
     none:['','All done!','Record a card, and its flower can go to your garden.'],
@@ -1592,7 +1644,7 @@ async function previous(){
   await move(x,'translateX(115%) rotate(6deg)',170,'ease-in');
   $('card').style.transform=$('bloom').style.transform='';F.i--;F.back=false;moving=false;if(garden[plot()])cheer={at:plot(),text:'Welcome back. Water it again?'};draw();move('translateX(-60%)','none',180,'ease-out');
 }
-function show(v,set){halt();view=v;if(set)Object.assign(F,{lang:S.learn,set});$('dlg').close();v==='cards'?startDeck():draw();scrollTo(0,0);warmUp()}
+function show(v,set){halt();view=v;into=null;if(set)Object.assign(F,{lang:S.learn,set});$('dlg').close();v==='cards'?startDeck():draw();scrollTo(0,0);warmUp()}
 
 /* ---------- transport ---------- */
 function halt(){
@@ -1680,7 +1732,7 @@ function drawTalk(rec,k){
   const m=S.side==='from'?S.out:S.text.trim(),ml=S.side==='from'?S.to:S.from;
   $('mean').firstElementChild.textContent=stale||busy?'':m;$('mean').lang=tag(ml);$('mean').hidden=!m||stale||!!busy;$('mean').setAttribute('aria-label',m+'. Practise this instead');
   const b_=both(),in_=!!b_.text&&!(stale&&S.from!==S.learn)&&!!find(S.learn+'|'+b_.text);
-  ic($('add'),in_?'check':'plus');$('add').classList.toggle('in',in_);$('add').setAttribute('aria-label',in_?'Remove from Your cards':'Add to Your cards');$('add').disabled=!S.text.trim()||adding;
+  ic($('add'),in_?'check':'plus');$('add').classList.toggle('in',in_);$('add').setAttribute('aria-label',in_?'Remove from '+setName(deckOf(find(S.learn+'|'+b_.text))):'Save as a flashcard');$('add').disabled=!S.text.trim()||adding;
   const note=rec?(sig?'':'Recording. Say it now.'):k?'':MIC()||'Tap Record and say it out loud.';
   $('melabel').textContent='You';$('melabel').classList.toggle('live',rec);
   $('menote').textContent=note;$('menote').hidden=!note;$('wave').hidden=!!note;
@@ -1694,7 +1746,7 @@ function drawCards(rec,k){
   const c=card(),n=F.order.length,b=F.back;
   $('count').textContent=c?F.i+1+' of '+n:'';
   $('all').hidden=!S.flower||!n;$('all').children[1].textContent=c&&!F.pick?F.i+1+' of '+n:'All cards';$('all').setAttribute('aria-label',(c&&!F.pick?F.i+1+' of '+n+'. ':'')+'See all cards');$('pen').hidden=!S.flower||!c||rec;nudge(!!c&&b&&!mode);
-  $('card').classList.toggle('end',!c);$('card').querySelector('.pet')?.remove();$('ends').hidden=c||!n||!S.flower;$('bin').hidden=!c||!b||F.set!=='mine';
+  $('card').classList.toggle('end',!c);$('card').querySelector('.pet')?.remove();$('ends').hidden=c||!n||!S.flower;$('bin').hidden=!c||!b||!ownSet(F.set);
   $('ask').textContent=c?(b?'':'Say it in '+name(c.bl)):'';$('ask').hidden=!$('ask').textContent;
   const w=$('word');
   if(!w.querySelector('mark')||!mode||!b)w.textContent=c?(b?c.back:c.front):n?'All done!':'No flashcards yet';
@@ -1735,6 +1787,7 @@ function tiles(){
   box.append(...setIds(l).map(id=>{
     const n=cardsIn(l,id).length,shut=locked(id),b=row(setName(id),n+(n===1?' card':' cards')+(shut?', '+PRICE+' EXP':''),view==='cards'&&F.set===id&&F.lang===l,()=>shut?openLocked(id):show('cards',id),'ph');
     b.className=shut?'shut':'';b.prepend(icon(ICON[id]||'cards'),...(shut?[icon('lock')]:[]));if(shut)b.setAttribute('aria-label',setName(id)+', '+n+' cards, locked, '+PRICE+' EXP');return b}));
+  const add=row('New deck','Make your own',false,()=>openDeck(),'ph');add.className='new';add.prepend(icon('plus'));box.children[decksIn(l).length].after(add);
   return box;
 }
 const look=()=>{const d=document.documentElement;if(S.theme==='auto'){if(host)d.dataset.theme=host;else delete d.dataset.theme}else d.dataset.theme=S.theme};
@@ -1749,10 +1802,10 @@ function openSettings(){
 }
 function openErase(){
   const b=row('Delete everything','',false,eraseAll,'buy no');b.firstElementChild.style.flex='none';
-  sheet('Delete all my data?',[say('This deletes your cards, phrases, flowers, EXP and unlocked sets. It can’t be undone.'),b,row('Keep my data','',false,openSettings,'big')]);
+  sheet('Delete all my data?',[say('This deletes your cards, decks, phrases, flowers, EXP and unlocked sets. It can’t be undone.'),b,row('Keep my data','',false,openSettings,'big')]);
 }
 function eraseAll(){
-  const own=[...deck.keys()];deck.clear();garden={};days={};cheer=opening=null;saveGarden();for(const k of[...takes.keys()])forget(k);
+  const own=[...deck.keys(),...decks.keys()];deck.clear();decks.clear();garden={};days={};cheer=opening=null;saveGarden();for(const k of[...takes.keys()])forget(k);
   if(inClaude)gone.push(...own);saveDeck();if(cloud)own.forEach(erase);
   seq++;abort?.abort();clearTimeout(deb);busy='';const{learn}=S;
   Object.assign(S,{past:[],last:{},open:[],exp:0,day:{},rate:1,auto:true,sounds:true,spell:true,theme:'auto'});look();fill(learn);save();show('talk');toast('Everything was deleted.');
@@ -1858,7 +1911,7 @@ $('flag').onclick=()=>openLang('learn');$('menu').onclick=openMenu;$('dx').oncli
 $('add').onclick=toggleCard;$('rec').onclick=record;$('left').onclick=()=>acts.left();$('right').onclick=()=>acts.right();
 $('slow').onclick=()=>{halt();S.rate=S.rate===1?SLOW:1;save();draw();play('orig')};
 $('mean').onclick=()=>{halt();S.side=S.side==='to'?'from':'to';save();draw();warmUp()};
-$('ref').onclick=()=>play('orig');$('all').onclick=openGrid;$('mix').onclick=()=>startDeck(false);$('peek').onclick=()=>{S.peek=!S.peek;save();draw()};$('pen').onclick=()=>card()&&openEdit(card());
+$('ref').onclick=()=>play('orig');$('all').onclick=openGrid;$('mix').onclick=()=>startDeck(false);$('peek').onclick=()=>{S.peek=!S.peek;save();draw()};$('deckpen').onclick=()=>decks.has(F.set)&&openDeck(decks.get(F.set));$('pen').onclick=()=>card()&&openEdit(card());
 document.querySelectorAll('main .goal').forEach(g=>{g.onclick=()=>S.flower&&mode!=='rec'&&mode!=='starting'&&openField()});
 // Tapping the mascot makes it speak too, but it never gives the answer away before the card is turned.
 $('pet').onclick=()=>{if(mode==='rec'||mode==='starting')return;if(card()&&!F.back){$('gsay').textContent='Flip the card, then I’ll say it.';return}play('orig')};
