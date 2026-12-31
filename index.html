@@ -169,7 +169,7 @@ dialog[open]{display:flex;flex-direction:column}
 #pen{position:absolute;top:8px;left:8px;color:var(--soft)}
 #nudge{position:absolute;left:14px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;background:var(--brand);color:#fff;place-items:center;animation:beck .7s ease-in-out infinite alternate}#nudge:not([hidden]){display:grid}@keyframes beck{to{transform:translateX(-9px)}}
 #gridsay{margin:0 0 10px;font-size:18px;font-weight:600}
-.gridbar{display:flex;gap:8px;margin-bottom:12px}
+.gridbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .gridbar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--brand2);font-weight:600}.gridbar svg{width:18px;height:18px}#deckpen{margin-inline-start:auto;width:44px;padding:0;justify-content:center;flex:none}#deckpen[hidden]{display:none}.list .tiles .new{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.list .tiles .new small{color:var(--soft)}
 #tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #tiles button{display:grid;grid-template-rows:auto 1fr auto;gap:2px;min-height:116px;padding:14px 14px 10px;border-radius:20px;background:var(--bg);color:var(--ink);text-align:start;box-shadow:0 4px 14px #0002;touch-action:pan-y}
@@ -187,7 +187,8 @@ dialog[open]{display:flex;flex-direction:column}
 #bloom{width:74%;height:100%;min-height:0;stroke:none;overflow:visible}
 #gwave{position:absolute;inset:26px 0 0;margin:auto;height:64px}
 #water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#cards #stage{touch-action:none}
+#cards #stage,.fits:not(.picking) #cards,.fits #card{touch-action:none}
+#hard{position:absolute;top:8px;left:50%;margin-left:-22px;width:44px;height:44px;display:grid;place-items:center}#hard[hidden]{display:none}#hard::before,#tiles .hard::after{content:'';width:10px;height:10px;border-radius:50%;background:#e2566a}#tiles .hard{position:relative}#tiles .hard::after{position:absolute;top:12px;inset-inline-end:12px}#tiles .hard b{padding-inline-end:14px}
 #rings{position:absolute;left:0;bottom:8px;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
 /* The mascot has the right side, with its watering can on the ground beside it. While recording it lifts the can over the flower. */
 #stage{--w:112px}
@@ -278,6 +279,7 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <symbol id="i-talk" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 12c-2-2.700-3.500-4-5.500-4a4 4 0 0 0 0 8c2 0 3.500-1.300 5.500-4s3.500-4 5.500-4a4 4 0 0 1 0 8c-2 0-3.500-1.300-5.500-4"/></symbol>
 <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></symbol>
 <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.800"/><circle cx="12" cy="12" r="6.600"/><path stroke-width="3" d="M12 5.200V3.200M12 20.800v-2M5.200 12h-2M20.800 12h-2M7.200 7.200 5.800 5.800M18.200 18.200l-1.400-1.400M7.200 16.800l-1.400 1.400M18.200 5.800l-1.400 1.400"/></symbol>
@@ -321,8 +323,8 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <main id="cards" hidden><div class="wrap">
 <div id="count" aria-live="polite"></div><button id="all" hidden><svg><use href="#i-cards"/></svg><span></span></button>
 <div class="goal"></div>
-<div id="grid" hidden><p id="gridsay" role="status"></p><div class="gridbar"><button id="mix"><svg><use href="#i-again"/></svg>Shuffle all</button><button id="peek"></button><button id="deckpen" aria-label="Rename or delete this deck" hidden><svg><use href="#i-pen"/></svg></button></div><div id="tiles"></div></div>
-<div id="card"><button class="icon" id="pen" aria-label="Edit this card" hidden><svg><use href="#i-pen"/></svg></button><div id="nudge" aria-hidden="true" hidden><svg><use href="#i-back"/></svg></div><button class="icon" id="bin" aria-label="Remove this card"><svg><use href="#i-bin"/></svg></button>
+<div id="grid" hidden><p id="gridsay" role="status"></p><div class="gridbar"><button id="mix"><svg><use href="#i-again"/></svg>Shuffle all</button><button id="loop"><svg><use href="#i-loop"/></svg>Endless</button><button id="peek"></button><button id="deckpen" aria-label="Rename or delete this deck" hidden><svg><use href="#i-pen"/></svg></button></div><div id="tiles"></div></div>
+<div id="card"><button class="icon" id="pen" aria-label="Edit this card" hidden><svg><use href="#i-pen"/></svg></button><div id="nudge" aria-hidden="true" hidden><svg><use href="#i-back"/></svg></div><button id="hard" aria-label="Marked as hard. Tap to remove the mark" hidden></button><button class="icon" id="bin" aria-label="Remove this card"><svg><use href="#i-bin"/></svg></button>
 <div id="ask"></div><p id="word" dir="auto"></p><p id="crom" dir="auto"></p><p id="cmean" dir="auto"></p>
 <button id="ref"><svg><use href="#i-spk"/></svg><span></span></button><div id="ends" hidden></div></div>
 <div id="under"><div id="hint" role="status"></div><canvas id="cwave" aria-hidden="true"></canvas></div>
@@ -765,13 +767,13 @@ const bankAt=(l,t)=>(BANK[l]||[]).findIndex(x=>x[0].toLowerCase()===t.trim().toL
 /* ---------- state ---------- */
 const SLOW=.7;
 // learn: the language being practised; known: the one the person speaks. from and to only say which way the box translates.
-const S={v:3,learn:'ko',known:'en',auto:true,net:true,spell:true,peek:false,theme:'auto',flower:true,sounds:true,mascot:'koala',open:[],exp:0,pro:false,day:{},from:'ko',to:'en',det:'',text:'내 신발 어때?',out:'How do you like my shoes?',rom:'',srcrom:'nae sinbal eottae?',side:'from',rate:1,past:[],last:{}};
+const S={v:3,learn:'ko',known:'en',auto:true,net:true,spell:true,peek:false,theme:'auto',flower:true,sounds:true,mascot:'koala',open:[],exp:0,pro:false,day:{},hard:{},from:'ko',to:'en',det:'',text:'내 신발 어때?',out:'How do you like my shoes?',rom:'',srcrom:'nae sinbal eottae?',side:'from',rate:1,past:[],last:{}};
 // Data saved before v2 opened on Spanish: keep its phrases, but open on the Korean default. Before v3, the languages were
 // known only by direction and side.
 const load=o=>{
   for(const k in S)if(o&&k!=='v'&&(o.v>=2||['past','last'].includes(k))&&typeof o[k]===typeof S[k])S[k]=o[k];
   if(o?.v===2){const a=S.side==='to'?S.to:S.from,b=S.side==='to'?S.from:S.to;[S.learn,S.known]=a==='en'?[b,a]:[a,b]}
-  if(!Array.isArray(S.past))S.past=[];if(!Array.isArray(S.open))S.open=[];if(!S.day||Array.isArray(S.day))S.day={};S.exp=Math.max(0,S.exp)||0;if(S.mascot!=='bat')S.mascot='koala';if(S.rate!==1)S.rate=SLOW;if(!S.last||Array.isArray(S.last))S.last={};
+  if(!Array.isArray(S.past))S.past=[];if(!Array.isArray(S.open))S.open=[];if(!S.day||Array.isArray(S.day))S.day={};if(!S.hard||Array.isArray(S.hard))S.hard={};S.exp=Math.max(0,S.exp)||0;if(S.mascot!=='bat')S.mascot='koala';if(S.rate!==1)S.rate=SLOW;if(!S.last||Array.isArray(S.last))S.last={};
   const p=[S.learn,S.known];
   if(!LANGS[S.learn]||!LANGS[S.known]||S.learn===S.known||!p.includes(S.from)||!p.includes(S.to)||S.from===S.to)Object.assign(S,{learn:'ko',known:'en',from:'ko',to:'en',text:BANK.ko[0][0],out:BANK.en[0][0],rom:'',srcrom:BANK.ko[0][1],side:'from'});
 };
@@ -1285,7 +1287,7 @@ function drawStage(rec,k){
   if(g.hidden)return;
   const home=$(view==='cards'?'cards':'talk').firstElementChild;if(g.parentElement!==home)home.append(g);
   const at=plot(),f=garden[at],n=f?.n||0;if(cheer&&cheer.at!==at||mode==='rec')cheer=null;
-  $('gsay').textContent=rec?'Recording':MIC()||cheer?.text||(mode==='mine'?'':view==='cards'?(k?'Swipe the flower to your garden.':F.pick?'Swipe left to pick another.':F.i?'Swipe left for new, right to go back.':'Swipe left for a new card.'):n?'Record again to grow it.':'Tap Record. Your voice grows the flower.');
+  $('gsay').textContent=rec?'Recording':MIC()||cheer?.text||(mode==='mine'?'':view==='cards'?(k?'Swipe the flower to your garden.':F.pick?'Swipe left to pass, up if it’s hard.':F.i>1?'Swipe left for new, right to go back.':'Swipe left to pass, up if it’s hard.'):n?'Record again to grow it.':'Tap Record. Your voice grows the flower.');
   $('gsay').classList.toggle('live',rec);g.classList.toggle('rec',rec);const talking=mode==='orig'&&!loading;$('bubble').hidden=!talking;$('bubble').textContent=talking?$('bubble').textContent||P().text:'';$('gwave').hidden=!(rec&&sig&&still.matches);
   $('rings').textContent=n||'';if(n)$('rings').setAttribute('aria-label',n+(n===1?' recording':' recordings')+' of this phrase');else $('rings').removeAttribute('aria-label');
   if($('pet').dataset.kind!==S.mascot){
@@ -1502,25 +1504,51 @@ function nudge(on){
   const go=()=>{
     if(mode||moving||!card()||!F.back)return;
     if(!$('dlg').open&&!field.isOpen()&&!$('card').style.transform){
-      $('nudge').hidden=false;$('gsay').textContent=F.pick?'Swipe left to pick another card.':F.i<F.order.length-1?'Swipe left for the next card.':'Swipe left to finish.';
+      $('nudge').hidden=false;$('gsay').textContent=F.pick?'Swipe left to pick another card.':F.endless||F.i<F.order.length-1?'Swipe left to pass, up if it’s hard.':'Swipe left to finish.';
       if(!still.matches)for(const e of[$('card'),$('bloom')])e.animate([{transform:'none'},{transform:'translateX(-30px) rotate(-1.5deg)',offset:.25},{transform:'translateX(4px)',offset:.5},{transform:'translateX(-16px) rotate(-.8deg)',offset:.72},{transform:'none'}],{duration:1000,easing:'ease-in-out'});
     }
     if(--left)leaning=setTimeout(go,8000);
   };leaning=setTimeout(go,5000);
 }
+// ---------- hard cards ----------
+// S.hard = {phrase: how many times in a row it was passed since}, under the same key as its flower, so cards that came with the
+// app can be marked too, and anything else that shows cards can read it with isHard(). Three passes in a row take the mark away.
+const EASY=3,cardKey=c=>same(c.bl+'|'+c.back),isHard=c=>!!c&&Object.hasOwn(S.hard,cardKey(c));
+function judge(c,hard){
+  const k=cardKey(c);
+  if(hard){S.hard[k]=0;save();toast(F.endless?'Marked as hard. It will be back soon.':'Marked as hard.')}
+  else if(isHard(c)){if(++S.hard[k]>=EASY){delete S.hard[k];toast('Passed '+EASY+' times in a row. Not hard any more.')}save()}
+}
+// Endless: the card just seen goes back in line, a hard one 2 to 6 cards later, the others near the end. With more than four
+// hard cards that many don't fit, so they come back a little later.
+function requeue(c){
+  const o=F.order,rest=o.slice(F.i+1).filter(x=>x.k!==c.k),n=rest.length,far=Math.max(6,Math.ceil(1.5*rest.concat(c).filter(isHard).length));
+  let at=n;
+  if(isHard(c)){
+    at=Math.min(n,1+Math.random()*(far-1)|0);F.due[c.k]=F.i+far;
+    // It doesn't push back another hard card that is on its last turn to show up in time.
+    for(let j=Math.min(n,far)-1;j>=at;j--)if(isHard(rest[j])&&F.i+1+j>=F.due[rest[j].k]){at=j+1;break}
+  }else while(at>n*.7&&Math.random()<.5)at--;       // so that each lap is a little different
+  rest.splice(at,0,c);
+  // With many hard cards, every fourth card is still another one.
+  const easy=rest.findIndex(x=>!isHard(x));if(easy>0&&F.i>1&&o.slice(F.i-2,F.i+1).every(isHard))rest.unshift(...rest.splice(easy,1));
+  F.order=[...o.slice(0,F.i+1),...rest];
+}
+// Take a card out of this round, wherever it is in line.
+function unline(k){const n=F.order.slice(0,F.i).filter(x=>x.k===k).length;F.order=F.order.filter(x=>x.k!==k);F.i-=n}
 // Every card of the set as a grid. A tap picks that card, and a swipe brings the grid back.
 let gridAt=0;
-function openGrid(){const c=card();halt();if(c)forget(key());pet('');Object.assign(F,{grid:true,pick:false,back:false});draw();scrollTo(0,gridAt)}
+function openGrid(){const c=card();halt();if(c)forget(key());pet('');Object.assign(F,{grid:true,pick:false,endless:false,back:false});draw();scrollTo(0,gridAt)}
 function pick(c){gridAt=scrollY;halt();pet('');cheer=null;Object.assign(F,{grid:false,pick:true,order:[c],i:0,back:false,run:F.run+1});draw();scrollTo(0,0);warmUp()}
 function drawGrid(){
   const cs=cardsIn(F.lang,F.set),known=cs[0]?name(cs[0].bl):name(F.lang);
   $('gridsay').textContent=cs.length?'Tap a word to practise it.':'No cards here yet. Write your first one.';
-  $('mix').hidden=!cs.length;$('peek').hidden=!cs.length;$('peek').textContent=(S.peek?'Hide ':'Show ')+known;$('peek').setAttribute('aria-pressed',S.peek);
+  $('mix').hidden=$('loop').hidden=!cs.length;$('peek').hidden=!cs.length;$('peek').textContent=(S.peek?'Hide ':'Show ')+known;$('peek').setAttribute('aria-pressed',S.peek);
   const out=cs.map(c=>{
     const b=document.createElement('button'),t=document.createElement('b'),f=garden[same(c.k)],d=document.createElement('i');t.textContent=c.front;t.lang=tag(c.fl);t.dir='auto';b.append(t);
     if(S.peek){const a=document.createElement('span');a.textContent=c.back;a.lang=tag(c.bl);a.dir='auto';b.append(a)}
     if(f){const v=across(f.n)+1;d.innerHTML=`<svg viewBox="${-v} ${-v} ${2*v} ${2*v}" aria-hidden="true">${flower(f,1,0,5)}</svg>`;d.append(f.n)}
-    b.append(d);b.setAttribute('aria-label',c.front+(S.peek?', '+c.back:'')+(f?', '+f.n+(f.n===1?' recording':' recordings'):''));b.onclick=()=>pick(c);return b});
+    if(isHard(c))b.className='hard';b.append(d);b.setAttribute('aria-label',c.front+(isHard(c)?', hard':'')+(S.peek?', '+c.back:'')+(f?', '+f.n+(f.n===1?' recording':' recordings'):''));b.onclick=()=>pick(c);return b});
   $('deckpen').hidden=!decks.has(F.set);
   if(ownSet(F.set)){const b=document.createElement('button');b.className='new';b.append(icon('plus'),'New card');b.onclick=newCard;out.push(b)}
   $('tiles').replaceChildren(...out);
@@ -1554,24 +1582,24 @@ function openEdit(c){
     if(!own&&full()){openPro('You have '+FREE_CARDS+' '+name(c.bl)+' cards of your own, which is the free limit.');return}
     const n={k,front:a,fl:c.fl,back:b,bl:c.bl,rom:b===romFor?rom:c.bl==='ko'?korean(b):c.bl==='ru'?russian(b):'',at:own&&deck.get(c.k).at||Date.now(),...(pickD.value==='mine'?{}:{d:pickD.value})};if(inClaude)n.p=1;
     // Keep its place in the deck and in this round.
-    const at=F.order.findIndex(x=>x.k===c.k),here=card()?.k===c.k;if(here)forget(key());
+    const here=card()?.k===c.k;if(here)forget(key());if(isHard(c)&&cardKey(n)!==cardKey(c)){S.hard[cardKey(n)]=S.hard[cardKey(c)];delete S.hard[cardKey(c)];save()}
     deck=new Map(own?[...deck].map(([x,v])=>x===c.k?[k,n]:[x,v]):[...deck,[k,n]]);
     if(own&&c.k!==k){if(inClaude)gone.push(c.k);if(cloud)erase(c.k)}
     gone=gone.filter(x=>x!==k);saveDeck();if(cloud)upload(n);
-    if(at>=0)F.order[at]=n;if(here)F.back=false;const to=setName(pickD.value);
+    F.order=F.order.map(x=>x.k===c.k?n:x);if(here)F.back=false;const to=setName(pickD.value);
     $('dlg').close();draw();
     toast(own?pickD.value===was?'Card changed.':'Moved to '+to+'.':'Saved to '+to+'.');
   };
   const out=[];if(!own)out.push(say('This card came with the app. Your version will be saved to '+(ds.length?'the deck you choose.':'Your cards.')));out.push(f);
-  if(own)out.push(row('Delete this card','',false,()=>{const at=F.order.findIndex(x=>x.k===c.k);if(card()?.k===c.k){forget(key());F.back=false;F.run++}drop(c.k);if(at>=0){F.order.splice(at,1);if(at<F.i)F.i--}$('dlg').close();draw();toast('Card removed.')},'opt bad'));
+  if(own)out.push(row('Delete this card','',false,()=>{if(card()?.k===c.k){forget(key());F.back=false;F.run++}drop(c.k);unline(c.k);$('dlg').close();draw();toast('Card removed.')},'opt bad'));
   sheet('Edit card',out);
 }
 const toastIn=(f,t)=>{let p=f.querySelector('.say');if(!p){p=say('');p.setAttribute('role','alert');f.append(p)}p.textContent=t};
 // grid: open the set as a grid to choose from. Otherwise every card, shuffled, one after another.
-function startDeck(grid=S.flower){
+function startDeck(grid=S.flower,endless=false){
   halt();const o=cardsIn(F.lang,F.set);
   for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
-  Object.assign(F,{order:o,i:0,back:false,run:F.run+1,grid,pick:false,ad:true});gridAt=0;draw();
+  Object.assign(F,{order:o,i:0,back:false,run:F.run+1,grid,endless,due:{},pick:false,ad:true});gridAt=0;draw();
 }
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const move=(from,to,ms,ease)=>still.matches?Promise.resolve():$('card').animate([{transform:from},{transform:to}],{duration:ms,easing:ease,fill:'none'}).finished.catch(()=>{});
@@ -1583,12 +1611,13 @@ async function flip(){
   else{F.back=true;play('orig',true,true)}     // start the sound inside the tap, or phones refuse it
   await turn;moving=false;draw();move('perspective(900px) rotateY(-90deg)','none',170,'ease-out');
 }
-async function next(){
+// hard: swiped up instead of left.
+async function next(hard=false){
   if(!card()||moving)return;
-  const sent=S.flower&&take()?plot():'';halt();forget(key());moving=true;const x=$('card').style.transform||'none';
+  const c=card(),sent=S.flower&&take()?plot():'';halt();forget(key());moving=true;const x=$('card').style.transform||'none';
   if(sent){blowAway(sent);$('bloom').innerHTML=''}
-  await move(x,'translateX(-115%) rotate(-6deg)',170,'ease-in');
-  $('card').style.transform=$('bloom').style.transform='';F.i++;F.back=false;moving=false;
+  await move(x,hard?'translateY(-115%) rotate(2deg)':'translateX(-115%) rotate(-6deg)',170,'ease-in');
+  $('card').style.transform=$('bloom').style.transform='';judge(c,hard);if(F.endless)requeue(c);F.i++;F.back=false;moving=false;
   // Picking cards from the grid ends too, once each of them has been said today.
   if(F.pick&&sent){const all=cardsIn(F.lang,F.set),said=days[dayKey()]||{};if(waiting().length&&all.every(c=>said[same(c.bl+'|'+c.back)]))Object.assign(F,{pick:false,order:all,i:all.length,ad:true})}
   if(F.pick){openGrid();if(sent){      // opening the grid stops all sound, so the jingle starts after it
@@ -1709,6 +1738,7 @@ function draw(){
   if(!cards)document.body.classList.remove('picking');
   cards?drawCards(rec,k):drawTalk(rec,k);
   drawStage(rec,k);
+  if(cards)document.body.classList.toggle('fits',document.documentElement.scrollHeight<=innerHeight+1);      // nothing to scroll, so an upward swipe is ours
   document.querySelectorAll('main .goal').forEach(g=>{
     const n=goal();if(!S.flower){g.replaceChildren(...n);g.removeAttribute('role');g.removeAttribute('aria-label');return}
     const b=g.send??=sendButton(),w=waiting().length;g.replaceChildren(...n.slice(0,GOAL),b);g.setAttribute('role','group');g.setAttribute('aria-label',done().length+' of '+GOAL+' different phrases today');
@@ -1744,8 +1774,8 @@ function drawCards(rec,k){
   $('grid').hidden=!F.grid;$('card').hidden=F.grid;document.body.classList.toggle('picking',F.grid);
   if(F.grid){$('all').hidden=true;$('count').textContent='';nudge(false);drawGrid();return}
   const c=card(),n=F.order.length,b=F.back;
-  $('count').textContent=c?F.i+1+' of '+n:'';
-  $('all').hidden=!S.flower||!n;$('all').children[1].textContent=c&&!F.pick?F.i+1+' of '+n:'All cards';$('all').setAttribute('aria-label',(c&&!F.pick?F.i+1+' of '+n+'. ':'')+'See all cards');$('pen').hidden=!S.flower||!c||rec;nudge(!!c&&b&&!mode);
+  $('count').textContent=c&&!F.endless?F.i+1+' of '+n:'';$('hard').hidden=!S.flower||!isHard(c);
+  $('all').hidden=!S.flower||!n;$('all').children[1].textContent=c&&!F.pick?F.endless?'Endless':F.i+1+' of '+n:'All cards';$('all').setAttribute('aria-label',(c&&!F.pick?F.endless?'Endless. ':F.i+1+' of '+n+'. ':'')+'See all cards');$('pen').hidden=!S.flower||!c||rec;nudge(!!c&&b&&!mode);
   $('card').classList.toggle('end',!c);$('card').querySelector('.pet')?.remove();$('ends').hidden=c||!n||!S.flower;$('bin').hidden=!c||!b||!ownSet(F.set);
   $('ask').textContent=c?(b?'':'Say it in '+name(c.bl)):'';$('ask').hidden=!$('ask').textContent;
   const w=$('word');
@@ -1808,7 +1838,7 @@ function eraseAll(){
   const own=[...deck.keys(),...decks.keys()];deck.clear();decks.clear();garden={};days={};cheer=opening=null;saveGarden();for(const k of[...takes.keys()])forget(k);
   if(inClaude)gone.push(...own);saveDeck();if(cloud)own.forEach(erase);
   seq++;abort?.abort();clearTimeout(deb);busy='';const{learn}=S;
-  Object.assign(S,{past:[],last:{},open:[],exp:0,day:{},rate:1,auto:true,sounds:true,spell:true,theme:'auto'});look();fill(learn);save();show('talk');toast('Everything was deleted.');
+  Object.assign(S,{past:[],last:{},open:[],exp:0,day:{},hard:{},rate:1,auto:true,sounds:true,spell:true,theme:'auto'});look();fill(learn);save();show('talk');toast('Everything was deleted.');
 }
 // What the person has, and how today is going.
 function purse(){
@@ -1911,18 +1941,22 @@ $('flag').onclick=()=>openLang('learn');$('menu').onclick=openMenu;$('dx').oncli
 $('add').onclick=toggleCard;$('rec').onclick=record;$('left').onclick=()=>acts.left();$('right').onclick=()=>acts.right();
 $('slow').onclick=()=>{halt();S.rate=S.rate===1?SLOW:1;save();draw();play('orig')};
 $('mean').onclick=()=>{halt();S.side=S.side==='to'?'from':'to';save();draw();warmUp()};
-$('ref').onclick=()=>play('orig');$('all').onclick=openGrid;$('mix').onclick=()=>startDeck(false);$('peek').onclick=()=>{S.peek=!S.peek;save();draw()};$('deckpen').onclick=()=>decks.has(F.set)&&openDeck(decks.get(F.set));$('pen').onclick=()=>card()&&openEdit(card());
+$('ref').onclick=()=>play('orig');$('all').onclick=openGrid;$('mix').onclick=()=>startDeck(false);$('loop').onclick=()=>startDeck(false,true);$('hard').onclick=()=>{const c=card();if(!c||mode==='rec'||mode==='starting')return;delete S.hard[cardKey(c)];save();draw();toast('No longer marked as hard.')};$('peek').onclick=()=>{S.peek=!S.peek;save();draw()};$('deckpen').onclick=()=>decks.has(F.set)&&openDeck(decks.get(F.set));$('pen').onclick=()=>card()&&openEdit(card());
 document.querySelectorAll('main .goal').forEach(g=>{g.onclick=()=>S.flower&&mode!=='rec'&&mode!=='starting'&&openField()});
 // Tapping the mascot makes it speak too, but it never gives the answer away before the card is turned.
 $('pet').onclick=()=>{if(mode==='rec'||mode==='starting')return;if(card()&&!F.back){$('gsay').textContent='Flip the card, then I’ll say it.';return}play('orig')};
 $('bin').onclick=e=>{
-  e.stopPropagation();const c=card();if(!c)return;halt();drop(c.k);forget(key());F.order.splice(F.i,1);F.back=false;F.run++;draw();toast('Card removed.');
+  e.stopPropagation();const c=card();if(!c)return;halt();drop(c.k);forget(key());unline(c.k);F.back=false;F.run++;draw();toast('Card removed.');
 };
 // Swipe: the card follows the finger; far enough to the left brings the next one.
-{let x0=0,y0=0,dx=0,down=false,drag=false;const c=$('card'),z=$('cards');
-z.onpointerdown=e=>{if(!card()&&!(S.flower&&F.i)||moving||mode==='rec'||e.target.closest('button'))return;down=true;drag=false;dx=0;clearTimeout(leaning);x0=e.clientX;y0=e.clientY};
-z.onpointermove=e=>{if(!down)return;dx=e.clientX-x0;if(!card()&&Math.abs(e.clientY-y0)>10)try{z.setPointerCapture(e.pointerId)}catch{}if(!drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0)*(S.flower?.6:1)){drag=true;try{z.setPointerCapture(e.pointerId)}catch{}}if(drag){const d=dx<0?(card()?dx:dx*.35):S.flower&&F.i?dx:dx*.2;c.style.transform='translateX('+d+'px) rotate('+d/40+'deg)';if(S.flower)$('bloom').style.transform='translateX('+d+'px) rotate('+d/6+'deg)'}};
-const up=e=>{if(!down)return;down=false;if(!drag&&e.type==='pointerup'&&e.clientY-y0<-50&&S.flower&&!card()&&F.order.length&&ending()==='send'){sendFlowers();return}if(drag){if(e.type==='pointerup'&&dx<(S.flower?-50:-70)&&card())next();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.order.length&&ending()==='ad')skipAd();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.order.length&&ending()==='send'){c.style.transform='';sendFlowers()}else if(e.type==='pointerup'&&dx>50&&S.flower&&F.i)previous();else{const t=c.style.transform;nudge(!!card()&&F.back&&!mode);c.style.transform=$('bloom').style.transform='';move(t,'none',160,'ease-out')}}};
+{let x0=0,y0=0,dx=0,dy=0,down=false,drag=false,rise=false;const c=$('card'),z=$('cards');
+z.onpointerdown=e=>{if(!card()&&!(S.flower&&F.i)||moving||mode==='rec'||e.target.closest('button'))return;down=true;drag=rise=false;dx=dy=0;clearTimeout(leaning);x0=e.clientX;y0=e.clientY};
+z.onpointermove=e=>{if(!down)return;dx=e.clientX-x0;dy=e.clientY-y0;
+  // Up is for a hard card: it follows the finger straight up.
+  if(S.flower&&card()&&!drag&&!rise&&dy<-12&&-dy>Math.abs(dx)*1.2){rise=true;try{z.setPointerCapture(e.pointerId)}catch{}}
+  if(rise){const y=Math.min(0,dy);c.style.transform='translateY('+y+'px)';$('bloom').style.transform='translateY('+y*.5+'px)';return}
+  if(!card()&&Math.abs(e.clientY-y0)>10)try{z.setPointerCapture(e.pointerId)}catch{}if(!drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0)*(S.flower?.6:1)){drag=true;try{z.setPointerCapture(e.pointerId)}catch{}}if(drag){const d=dx<0?(card()?dx:dx*.35):S.flower&&F.i?dx:dx*.2;c.style.transform='translateX('+d+'px) rotate('+d/40+'deg)';if(S.flower)$('bloom').style.transform='translateX('+d+'px) rotate('+d/6+'deg)'}};
+const up=e=>{if(!down)return;down=false;if(rise){if(e.type==='pointerup'&&dy<-60)next(true);else{const t=c.style.transform;nudge(!!card()&&F.back&&!mode);c.style.transform=$('bloom').style.transform='';move(t,'none',160,'ease-out')}return}if(!drag&&e.type==='pointerup'&&e.clientY-y0<-50&&S.flower&&!card()&&F.order.length&&ending()==='send'){sendFlowers();return}if(drag){if(e.type==='pointerup'&&dx<(S.flower?-50:-70)&&card())next();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.order.length&&ending()==='ad')skipAd();else if(e.type==='pointerup'&&dx<-50&&S.flower&&!card()&&F.order.length&&ending()==='send'){c.style.transform='';sendFlowers()}else if(e.type==='pointerup'&&dx>50&&S.flower&&F.i)previous();else{const t=c.style.transform;nudge(!!card()&&F.back&&!mode);c.style.transform=$('bloom').style.transform='';move(t,'none',160,'ease-out')}}};
 z.onpointerup=up;z.onpointercancel=up;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay();if(document.hidden&&mode){halt();draw()}});
 const ro=new ResizeObserver(()=>{if(!mode)wave(-1)});ro.observe($('wave'));ro.observe($('cwave'));
