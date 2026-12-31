@@ -139,11 +139,8 @@ h1,h2,h3,p{margin:0}
 <div class="sheet" id="sheet" role="dialog" aria-label="Word" hidden></div>
 <div id="msg" role="status" hidden></div>
 <script>
-// How Korean and Russian are said, in Latin letters. Both follow rules, so no dictionary or connection is needed.
-// Korean: Revised Romanization, by sound: 합니다 is hamnida, not habnida. Sounds change inside a word, not across spaces.
 const INITIAL='g kk n d tt r m b pp s ss _ j jj ch k t p h'.split(' ');
 const VOWEL='a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i'.split(' ');
-// Each ending: [said before a consonant or at the end, what stays before a vowel, what moves to that vowel].
 const ENDING=[['','',''],['k','','g'],['k','','kk'],['k','k','s'],['n','','n'],['n','n','j'],['n','','n'],['t','','d'],['l','','r'],['k','l','g'],['m','l','m'],['l','l','b'],['l','l','s'],['l','l','t'],['p','l','p'],['l','','r'],['m','','m'],['p','','b'],['p','p','s'],['t','','s'],['t','','ss'],['ng','ng',''],['t','','j'],['t','','ch'],['k','','k'],['t','','t'],['p','','p'],['t','','']];
 const D=7,NH=6,LH=15,J=22,TH=25,H=27,LT=13;
 function korean(text){
@@ -181,9 +178,7 @@ function russian(text){
   return out;
 }
 </script><script>
-// Korean stories in order of level. README.md has the shape of a story and the rules for new words.
 const KO={lang:'ko',tag:'ko-KR',name:'Korean',
-// Words the reader starts with. told = Calvin listed them; guess = first-lesson words we assumed; easy = names, sounds, numbers and words that look like English (never counted as new).
 told:['운동','축구','야구','경기','경기장','공','좌석','팀','고기','달다','맛있다','크다','친구','선생님','고양이','하얗다','회색'],
 guess:['있다','없다','가다','먹다','밥','집','오늘','저','우리','하다','보다','오다','좋다','네','아니요','물','빵','우유','이','그','이건','이게','뭐','누구','사람','여기','거기','학교','책','아주','정말','안','잘','다','하지만','그리고','그래서','아니다','많다','엄마','아빠','할머니','동생','가족','고맙다','미안하다','운동하다','축구하다','옆','이거'],
 easy:['구름','콩','소라','부산','우와','어','아','아이고','쉿','쿵','야옹','찰칵','탁','케이크','치킨','파티','셔츠','카페','코코아','버스','소파','바나나','라면','골','골키퍼','홈런','코트','원','십','년','하나','두','세','네 (four)','다섯','일곱','여덟','아홉','한','삼천','개','거예요'],
@@ -409,9 +404,7 @@ stories:[
  ['pu6','Dad> 다녀왔어! | Grandma> 배고파? 밥 먹자! | Dad> 네, 엄마! 우유+도 있어요!','“I’m home!” “Are you hungry? Let’s eat!” “Yes, Mom! I have milk too!”','Dad> 다녀왔어! | Grandma> 배고파? 같이 밥 먹자! | Dad> 네, 엄마! 우유+도 있어요! | 이제 엽서+는 안 와요. 아빠+가 집+에 있어요.','“I’m home!” “Are you hungry? Let’s eat together!” “Yes, Mom! I have milk too!” Now no postcards come. Dad is at home.','That [밤] he stopped in front of our door, and he didn’t ring the bell. He used his own [열쇠]. It still fit.']]}
 ]};
 </script><script>
-// Spanish stories in order of level. README.md has the shape of a story and the rules for new words.
 const ES={lang:'es',tag:'es-MX',name:'Spanish',
-// Words the reader starts with. told = Calvin listed them; guess = first-lesson words we assumed; easy = names, sounds, numbers and words that look like English (never counted as new).
 told:[],
 guess:['hola','gracias','por','favor','sí','no','perdón','y','o','pero','también','muy','mucho','bien','bueno','hoy','aquí','yo','tú','él','ella','usted','me','te','se','le','lo','nos','mi','tu','su','el','un','este','ese','de','a','en','con','para','ser','estar','tener','querer','haber','ir','comer','hablar','comprar','leer','llamar','qué','quién','dónde','cuánto','café','agua','leche','azúcar','pan','taco','gato','perro','mamá','papá','abuela','abuelo','hermano','hermana','hijo','hija','familia','amigo','niño','mujer','señora','señor','casa','baño','calle','libro','zapato','camisa','día','noche','grande','pequeño','nuevo','rojo','verde','azul','blanco'],
 easy:['luis','ana','jorge','elena','taco','Taco','mmm','ay','pum','hij','méxico','futbol','beisbol','gol','final','estadio','metro','estación','piñata','mañanitas','guitarra','tamal','churro','suéter','chocolate','peso','kilo','salsa','guacamole','nota','parque','foto','historia','altar','favorito','secreto','dos','tres','seis','cinco','cuarenta','cincuenta','cuatro','persona'],
@@ -602,11 +595,6 @@ stories:[
  ['rp6','Ramón> El dinero no es importante. Ustedes son mi tesoro. | Aunt> ¿Quieres más salsa, papá? | Everyone> ¡No!','“The money isn’t important. You are my treasure.” “Do you want more salsa, Dad?” “No!”','Ahora comemos juntos todos los domingos. | Ramón> El dinero no es importante. Ustedes son mi tesoro. | Aunt> ¿Quieres más salsa, papá? | Everyone> ¡No!','Now we eat together every Sunday. “The money isn’t important. You are my treasure.” “Do you want more salsa, Dad?” “No!”','He took his will out of his pocket, tore it in two, and asked who was going to wash the dishes. Nobody has missed a [domingo] since.']]}
 ]};
 </script><script>
-// "Seat 214": one mystery in 12 parts, told in English and, as the chosen level rises, more and more in Korean or Spanish.
-// ## English title = Korean = Spanish ~ last line of the part.   @picture starts a page.
-// A line: level  English = Korean = Spanish. From that level on it is shown in the learning language, below it in English.
-// "Name> " before the English is who says it. [english|korean|spanish|level] is one word inside an English line, swapped from that level on.
-// {me} {pal} {boss} are the names. Word splitting and ~2 work as in ko.js.
 const MEGA={id:'mega',levels:[5,10,15,20,25,30,35,40,45],en:'Seat 214',ko:'214번 좌석',es:'Asiento 214',
 about:'Nine baseball players got on a bus and were never seen again. Twenty years later, a ticket arrives for a game in a stadium that is closed.',
 names:{ko:{me:'Jina',pal:'Minho',boss:'Mr. Han',Boss:'Han'},es:{me:'Sofía',pal:'Diego',boss:'Don Víctor',Boss:'Víctor'}},
@@ -912,7 +900,6 @@ text:String.raw`
 35 Dad> We don’t say her name. = 우리+는 그 사람 이름+을 말하+지 않아. = No decimos el nombre de ella.
 45 And then, one by one, the lights of the stadium went out. = 그때 경기장 불+이 하나씩 꺼졌어요. = Entonces, una por una, se apagaron las luces del estadio.
 `};
-// surface|meaning here|dictionary form|its meaning. Only words that ko.js and es.js do not have yet are added.
 MEGA.words={ko:`주소|address
 글씨|handwriting, writing
 썼어요|wrote|쓰다|to write
@@ -1446,13 +1433,11 @@ for(const[l,L]of[['ko',KO],['es',ES]]){
  MEGA.words[l].split('\n').forEach(x=>{const[k,...v]=x.split('|');if(!L.WORDS[k])L.WORDS[k]=v});L.easy.push(...MEGA.easy[l]);
  if(l==='ko'){L.WORDS['열~2']=['ten','열 (ten)','ten'];for(const b in MEGA.bits)L.BITS[b]??=MEGA.bits[b]}
 }
-// parts -> pages -> lines
 MEGA.parts=[];for(const row of MEGA.text.trim().split('\n')){const P=MEGA.parts;
  if(row.startsWith('## ')){const[t,hook]=row.slice(3).split(' ~ '),[en,ko,es]=t.split(' = ');P.push({en,ko,es,hook,pages:[]})}
  else if(row[0]==='@')P.at(-1).pages.push({pic:row.slice(1),lines:[]});
  else{const m=row.match(/^(\d+) (?:(\S+)> )?(.*)$/),[en,ko,es]=m[3].split(' = ');P.at(-1).pages.at(-1).lines.push({lv:+m[1],who:m[2]||'',en,ko,es})}}
 </script><script>
-// Every picture is drawn here from a few reusable parts. Canvas 400 x 300; light comes from the upper left.
 const ART=(()=>{
 const g=(x,y,s,b,o='')=>`<g transform="translate(${x} ${y}) scale(${s}) ${o}">${b}</g>`;
 const R=(x,y,w,h,f,r=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
@@ -1557,7 +1542,6 @@ draw.T=T;draw.kit={g,R,E,P,L,ink,LOOK,person,cat,soccer,base,cloud,tree,room,win
 return draw;
 })();
 </script><script>
-// Pictures for the 30 newer stories, drawn with the parts in art.js plus the ones below.
 {
 const{g,R,E,P,L,ink,LOOK,person,cat,soccer,base,cloud,tree,room,win,rug,sofa,plant,crowd,stadium,goal,seat,bbq,table,steak,grill,steam,bowl,cake,street,park,zoom,heart,mark,think,mit,park2,stands}=ART.kit,T=ART.T;
 Object.assign(LOOK,{
@@ -2043,10 +2027,8 @@ Object.assign(LOOK,{
  son:{skin:'#eebd94',hair:'#4a4048',top:'#4b6fe0',low:'#3652b4',leg:'#4b4660',shoe:'#2c2030'}});
 const no7=(x,y,s,who='seven',...o)=>pe(who,x,y,s,...o)+g(x,y,s,mark(0,-52,'7',30,'#e8404f'))+cap(x,y,s);
 const lampPole=(x,lit)=>R(x-3,20,6,150,'#3a3454')+(lit?E(x,18,46,30,'#fff6c8','opacity=".3"'):'')+R(x-24,6,48,26,lit?'#fff':'#4b4660',4)+[-13,0,13].map(d=>E(x+d,19,5,8,lit?'#ffe27a':'#2c2840')).join('');
-// the closed stadium from outside, over the roofs of the town
 const far=lit=>R(0,0,400,300,'#1c1640')+J(26,i=>E((i*i*37+i*61+31)%400,(i*i*23+i*47+9)%110,1.6,1.6,'#fff'))+(lit?E(200,150,190,90,'#ffe9a8','opacity=".22"'):'')+[70,150,250,330].map(x=>g(x,56,.62,lampPole(0,lit))).join('')+P('M36 214 V146 Q200 96 364 146 V214Z',lit?'#6f63a8':'#352c63')+P('M36 146 Q200 96 364 146 V156 Q200 106 36 156Z',lit?'#fff':'#4b4178')+J(9,i=>R(56+i*33,168,16,46,lit?'#ffe9a8':'#231a52',8))+R(0,210,400,90,'#231a52')+J(7,i=>R(i*62-10,222+(i*17)%26,54,90,'#2f2566',3)+R(i*62+4,238+(i*17)%26,10,12,i%3?'#3d3280':'#ffe27a',2));
 const seats=(y,n,f,d,sk=-1)=>J(n,i=>i===sk?'':R(i*400/n+4,y,400/n-8,44,f,10)+R(i*400/n+4,y+30,400/n-8,14,d,6));
-// inside it: rows of seats at night
 const rows=(lit)=>R(0,0,400,300,lit?'#6f63a8':'#1c1640')+lampPole(50,lit)+lampPole(350,lit)+seats(110,9,lit?'#8fb4d8':'#352c63',lit?'#6f97c2':'#2a2255')+seats(160,8,lit?'#8fb4d8':'#3d3370',lit?'#6f97c2':'#30285e');
 const field=(lit)=>R(0,0,400,300,lit?'#3b3478':'#1c1640')+[40,360].map(x=>lampPole(x,lit)).join('')+P('M0 110 Q200 82 400 110 V190 H0Z',lit?'#6f63a8':'#352c63')+(lit?crowd(120,15)+crowd(144,14,.1):'')+R(0,176,400,124,lit?'#5cc26f':'#23523a')+P('M200 200 L330 246 L200 296 L70 246Z',lit?'#e2b07a':'#5a4a40');
 const under=(b='')=>R(0,0,400,300,'#4b4660')+J(9,i=>P(`M${i*50} 0 H${i*50+44} L${i*50+44} ${64-i*3} H${i*50}Z`,'#5b5570'))+R(0,214,400,86,'#2c2840')+R(0,210,400,6,'#6d6884')+b;
@@ -2156,10 +2138,8 @@ const keep=()=>store.set('stories.v1.'+L.lang,JSON.stringify(S));
 const has=w=>S.add.includes(w)||start.has(w)&&!S.drop.includes(w);
 const put=(w,on)=>{S.add=S.add.filter(x=>x!==w);S.drop=S.drop.filter(x=>x!==w);if(on&&!start.has(w))S.add.push(w);if(!on&&start.has(w))S.drop.push(w);keep()};
 /* ---------- text ---------- */
-// A page is one or more lines. "Name> words" is a line somebody says. ~2 picks a word's second meaning and is never shown.
 const lines=t=>t.split(' | ').map(x=>{const m=x.match(/^(\S+)> (.*)$/);return{who:m?m[1]:'',t:m?m[2]:x}});
 const split=t=>lines(t).flatMap(l=>l.t.split(' ')).map(w=>{const[,pre,b,end]=w.match(/^([¿¡]*)(.*?)([.!?,:]*)$/),[x,...bits]=b.split('+'),base=L.WORDS[x]?x:x.toLowerCase();return{base,bits,pre,end,word:x.replace(/~\d/,'')+bits.join(''),lem:L.WORDS[base][1]||base}});
-// Stories told in English have a sixth item, the narration, where [word] is a word to tap.
 const inner=p=>p.all!=null?'':[...(p[5]||'').matchAll(/\[(.+?)\]/g)].map(m=>m[1]).join(' '),full=(p,b)=>p.all??p[b?3:1]+(p.all==null&&inner(p)?' | '+inner(p):'');
 const plain=t=>t.replace(/\+|~\d/g,'').replace(/ \| /g,' ').replace(/(^| )\S+> /g,'$1');
 const bare=k=>k.replace(/ \(.*\)$/,'');
@@ -2255,13 +2235,11 @@ function words(){
   const btn=j=>`<button data-w="${j}" lang="${L.lang}" class="${has(all[j].lem)?'':'new'}${j===sel?' sel':''}">${all[j].word}</button>`;
   $('nar').hidden=!page()[5];$('nar').innerHTML=(page()[5]||'').replace(/\[.+?\]/g,()=>btn(i++));$('read').classList.toggle('told',!!page()[5]);
 }
-// Stories with English hints already have some English, so their translation starts hidden, one page at a time.
 let peek=false;const seen=()=>page()[5]?peek:S.en;
 function english(){$('read').classList.toggle('peek',peek);if(st.mega){$('en').innerHTML=ic(EYE)+(peek?'Hide English':'Show English');$('en').removeAttribute('aria-label');return}
   const on=seen(),t=page()[big?4:2];$('en').innerHTML=on?t:ic(EYE)+'Show English';$('en').setAttribute('aria-label',on?t+' Tap to hide':'Show English')}
 $('en').onclick=()=>{if(st.mega){peek=!peek;words()}else if(page()[5])peek=!peek;else{S.en=!S.en;keep()}english()};
 const spot=(text,from)=>c=>{let n=-1,at=0;text.split(' ').forEach((w,i)=>{if(at<=c)n=i;at+=w.length+1});lit(from+n)};
-// Each line on its own, so that two people sound different.
 const PITCH={Junho:.85,Minji:1.25,Teacher:.65,Clown:.6,Me:1.2,Minho:.9,Diego:.9,Han:.5,'Víctor':.5,Cook:.65,Player:.65,Voice:.5,Letter:.7,Luis:.85,Ana:1.25,Woman:.75,Note:.7,Lady:.8,Elena:.8,Jorge:.6,Dad:.7,Postcard:.7,Sora:1.25,Clerk:.75,Grandma:.8,Captain:.6,Man:.6,'Ramón':.6,Lola:1.25,Aunt:1.05};
 async function say(t,rate,mark){let at=0;for(const l of lines(t)){const x=plain(l.t);if(!await speak(x,rate,mark?spot(x,at):undefined,PITCH[l.who]||1))return false;at+=x.split(' ').length}return true}
 lit=n=>{$('say').querySelectorAll('[data-w]:not(.emb)').forEach((b,i)=>b.classList.toggle('now',i===n));};

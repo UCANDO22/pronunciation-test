@@ -101,7 +101,6 @@ if(window.ECHO)S.hard=ECHO.hard();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let phase='home',paused=false,now=0,stack=[],level=0,hold=0,got=0,streak=0,longest=0,misses=[],spare=true,place=PLACES[0],visitor=null,nearest=9;
-// what the picture shows
 let cam=2,zoom=1,mood='smile',moodT=0,blink=2,drain=0;
 function reset(){nearest=9;lastX=lastT=0;chairN=0;stack=[];for(let i=0;i<START;i++)stack.push(chair(null));P=poses(stack);level=-.3;hold=0;got=0;streak=0;longest=0;misses=[];spare=true;visitor=null;A=null;queue=[];leap=null;raft=null;W0=0;heli={x:0,y:0,sw:0,sv:0};kc=kcV=kcT=flail=headL=headV=0;F={x:topPose().x,y:topPose().y};lastFY=F.y;drain=0;mood='smile';drops=[];bits=[];place=PLACES[S.round%PLACES.length];cam=START;
  bodies=['barrel','crate','bottle'].map((k,i)=>({k,x:[-150,280,-290][i],y:30,a:0,vx:0,vy:0,va:0,wet:1,dir:i%2?1:-1}));newFloater(1);nextC.x=nextC.to}
@@ -142,7 +141,6 @@ const back=t=>{const c=1.7;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
 const rnd=n=>{const x=Math.sin(n*127.1+3.7)*43758.5;return x-Math.floor(x)};
 const flower=(x,y,s,k)=>{if(s<=0)return;at(x,y,s,()=>{const c=['#fff','#ffd24a','#ff8fb8','#d9b3ff'][k%4];petals(k%2?6:8,11,8,5.5,c);el(0,0,7,7,k%4===1?'#c4701a':'#ffb01f')},k)};
 /* ---------- the tower: every chair really stands on the seat below ---------- */
-// a chair: w seat width, dx step to the side, tilt of the seat, b side of its back. th/om: how far it is rocking right now
 const WOOD=[['#b87a45','#8d5a30','#d39a62'],['#8f5a38','#6b4027','#ab7450'],['#c99a5e','#9c7340','#e2b87e'],['#4f8f8a','#356864','#73b0aa'],['#a5503c','#7b3727','#c4705a'],['#7d6a55','#5c4c3b','#9c8871']],GOLD=['#eaa91c','#b97c0c','#ffd24a'];
 let lastX=0,lastT=0;
 function chair(c,gold){const n=chairN++;let dx=(R()*2-1)*17-lastX*.5;dx=clamp(dx,-24,24);if(Math.abs(dx)<6)dx=dx<0?-8:8;lastX+=dx;const tilt=clamp((R()*.09+.03)*(lastT>0?-1:1)*(R()<.8?1:-1),-.12,.12);lastT=tilt;
@@ -177,7 +175,6 @@ function actTick(dt){if(!A)return;const a=A,q=a.q,t0=a.t,b=topPose(),s=a.s;a.t+=
  if(hit(T2)){kcV+=11;drop(70);rock(-s*.35);sound('catch')}
  if(t<T3){kcT=1;const y=b.y-up+Math.max(0,kc)*24;F.x=b.x;F.y=b.y;a.cx=b.x;a.cy=y;a.ca=s*Math.PI;grip();return}
  if(hit(T3)){drop(110);rock(s*.5);sound('jump');a.fin=poses([...stack,q]).at(-1)}
- // in the air: a true parabola from one seat to the next
  const D=T5-T3,u=Math.min(t-T3,D),n=t<T4?a.fin:topPose(),H=b0(a,b)-n.y,v=(H+GR*D*D/2)/D;if(a.by===undefined){a.by=b.y;a.bx=b.x}
  F.x=a.bx+(n.x-a.bx)*u/D;F.y=a.by-(v*u-GR*u*u/2);kcT=u<.08?-.8:.35;
  if(t<T4){const e=(u/(T4-T3))**1.55,uu=T4-T3,cy4=a.by-(v*uu-GR*uu*uu/2)-95,cx4=a.bx+(n.x-a.bx)*uu/D,[fx,fy]=centre(n.x,n.y,n.a),R0=up-95-24*Math.max(0,1-e*4),R1=Math.hypot(fx-cx4,fy-cy4),r=R0+(R1-R0)*e,ph=-Math.PI/2+s*Math.PI*e;
@@ -187,7 +184,6 @@ function actTick(dt){if(!A)return;const a=A,q=a.q,t0=a.t,b=topPose(),s=a.s;a.t+=
  if(t>=T5){const p=topPose();F.x=p.x;F.y=p.y;kcV+=15;kcT=0;rock((q.tilt>0?1:-1)*1.15);drop(230);flail=1;sound('land');if(q.gold){sound('gold');burst(p.x,p.y+30,12,['#ffcb3d','#fff3b8'],{v:260})}A=null;if(gap()<2.6)splash(p.x,7,.5);if(phase==='play'&&got<GOAL)newFloater(-s);if(queue.length)begin()}}
 const b0=(a,b)=>a.by??b.y;
 function dust(n){burst(n.below.x-80,n.below.y,4,['#f3e2c4cc'],{k:'puff',v:90,up:10,s:11});burst(n.below.x+80,n.below.y,4,['#f3e2c4cc'],{k:'puff',v:90,up:10,s:11});burst(n.below.x,n.below.y,6,['#d9a566','#8f5a38','#f0cf98'],{v:230,s:8})}
-// hands, measured from the feet; they move quickly but never jump
 const want=[[-60,-50],[60,-50]];
 function reach(x0,y0,x1,y1){if(x0<=x1){want[0]=[x0,y0];want[1]=[x1,y1]}else{want[0]=[x1,y1];want[1]=[x0,y0]}}
 function grip(){const q=A.q,[u,v]=rot(0,-50,A.ca),sx=A.cx+u-F.x,sy=A.cy+v-F.y,h=[[q.b*(q.wd/2+8),-84],[-q.b*(q.wd/2-6),6]].map(([x,y])=>{const r=rot(x,y,A.ca);return[sx+r[0],sy+r[1]]});reach(...h[0],...h[1]);hand=want.map(h=>[...h])}
@@ -196,7 +192,6 @@ function koalaTick(dt){const b=topPose();
   let w=0;for(const q of stack)w+=q.om;flail=Math.max(0,flail-dt*1.1);const f=clamp(Math.abs(w)*.5,0,1)*.6+flail*.7,o=clamp(w*.6,-1,1);reach(-62-f*62,-50-f*62-o*34+Math.sin(now*21)*24*flail,62+f*62,-50-f*62+o*34+Math.cos(now*21)*24*flail)}
  for(let i=0;i<2;i++){const s=1-Math.exp(-dt*(A?26:14));hand[i][0]+=(want[i][0]-hand[i][0])*s;hand[i][1]+=(want[i][1]-hand[i][1])*s}
  kcV+=((kcT-kc)*620-kcV*30)*dt;kc=clamp(kc+kcV*dt,-1.1,1.7);
- // the heavy head lags behind the body
  const vy=(F.y-lastFY)/Math.max(dt,.001);lastFY=F.y;headV+=(-headL*420-headV*22-clamp(vy,-900,900)*1.5)*dt;headL=clamp(headL+headV*dt,-26,26)}
 let leap=null;
 /* ---------- the way out: a helicopter with a rope ladder ---------- */
@@ -213,25 +208,20 @@ function collapse(){raft={x:F.x*.4,y:surf(0)+60,a:0,vx:0,vy:0,va:0,wet:1};F.vy=-
 /* ---------- drawing the chairs ---------- */
 const poly=(c,...p)=>shape(c,g=>p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q)));
 const leg=(x0,y0,x1,y1,w,c,c2)=>{line(c2,w+4,[x0,y0],[x1,y1]);line(c,w,[x0-1,y0],[x1-1,y1])};
-// drawn around the middle of the seat; feet = where the four legs stand, in the chair's own frame
 function drawChair(q,feet){const w=q.wd/2,[c,d,l]=q.m,b=q.b,ox=20,oy=-13,f=feet||[[-w+16,100],[w-16,100]];
- // far legs, far post
  for(const i of[0,1]){const s=i?1:-1;line(d,9,[s*(w-20)+ox,oy+10],[f[i][0]+ox*.7,f[i][1]+oy*.5-1])}
  const px=b*(w-7),tx=b*(w+11),bh=-104-q.s*14;line(d,10,[px+ox,oy],[tx+ox,bh+oy]);
  for(const y of[.36,.64,.92]){const x=px+(tx-px)*y,v=bh*y;line(d,13,[x,v],[x+ox,v+oy]);line(l,8,[x,v-1],[x+ox,v+oy-1])}
- // seat
  poly(l,[-w,2],[w,2],[w+ox,oy+2],[-w+ox,oy+2]);line('#ffffff4d',3,[-w+ox+4,oy+4],[w+ox-6,oy+4]);
  for(const i of[0,1]){const s=i?1:-1;leg(s*(w-14),36,f[i][0],f[i][1]-4,11,c,d)}
  {const y=.62,x=i=>(i?1:-1)*(w-14)*(1-y)+f[i][0]*y,v=i=>36*(1-y)+(f[i][1]-4)*y;line(d,9,[x(0),v(0)],[x(1),v(1)]);line(l,4,[x(0),v(0)-1],[x(1),v(1)-1])}
  box(-w,0,2*w,42,5,c);box(-w,32,2*w,10,5,d+'99');box(-w,0,2*w,5,2,l);
  line(d+'88',2,[-w+10,13],[-w*.3,10,w*.4,14]);line(d+'88',2,[w-60,29],[w-34,26,w-8,29]);if(q.s>.5)line(d,3,[-w+30,42],[-w+36,32],[-w+31,24]);
  for(const s of[-1,1]){el(s*(w-9),12,3,3,d);el(s*(w-9),30,3,3,d)}
- // near post of the back
  leg(px,6,tx,bh,12,c,d);el(tx,bh-3,8,8,l);
  if(q.s<.4){for(const o of[-7,0,7])line('#f1e1b5',5,[-b*(w-14)-9,42+o+6],[-b*(w-14)+9,39+o+6])}
  if(q.w){let z=34;const F0=z=>`800 ${z}px Onest,system-ui,sans-serif`;G.font=F0(z);const m=G.measureText(q.w).width,mx=2*w-26;if(m>mx)z*=mx/m;G.font=F0(z);G.textAlign='center';G.textBaseline='middle';G.fillStyle=q.gold?'#ffffff70':'#2a120480';G.fillText(q.w,0,23.500);G.fillStyle=q.gold?'#3d2403':'#fff6e0';G.fillText(q.w,0,21.500)}}
 function standing(q,p){G.save();G.translate(p.x,p.y);G.rotate(p.a);const b=p.below,fe=[-1,1].map(s=>{const lx=clamp(s*(q.wd/2-10)+q.dx*.4,-b.wd/2+7,b.wd/2-7),r=rot(lx,0,b.a);return rot(b.x+r[0]-p.x,b.y+r[1]-p.y,-p.a)});drawChair(q,fe);
- // wedge under the leg that would not reach
  if(b!==roof&&Math.abs(q.tilt)>.07){const i=q.tilt>0?0:1;box(fe[i][0]-13,fe[i][1]-7,26,8,3,'#e8d3a6')}G.restore()}
 const free=(q,x,y,a)=>{G.save();G.translate(x,y);G.rotate(a);drawChair(q);G.restore()};
 const rope=(x0,y0,x1,y1,sag)=>{line('#8a6a3c',8,[x0,y0],[(x0+x1)/2,(y0+y1)/2+sag,x1,y1]);line('#e8cf95',5,[x0,y0],[(x0+x1)/2,(y0+y1)/2+sag,x1,y1])};
@@ -245,24 +235,19 @@ function drawHeli(){const[lx,ly]=ladder(),x=lx+heli.x,y=ly-230+heli.y+Math.sin(n
  el(0,-84,96,58,'#f05a38');G.save();G.beginPath();G.ellipse(0,-84,96,58,0,0,7);G.clip();box(-100,-66,200,50,0,'#d9482b');el(-62,-100,58,42,'#bfeaff');el(-72,-112,24,12,'#ffffff99',-.4);line('#d9482b',7,[-24,-140],[-24,-50]);G.restore();
  box(-4,-112,54,48,8,'#fff');line('#f05a38',11,[23,-104],[23,-72]);line('#f05a38',11,[7,-88],[39,-88]);line('#5a4632',6,[-70,-14],[60,-14],[78,-20]);line('#5a4632',5,[-40,-30],[-40,-14]);line('#5a4632',5,[34,-30],[34,-14]);line('#5a4632',9,[0,-142],[0,-164]);
  const r=Math.cos(now*34);line('#3b2d2199',9,[-170*r,-166],[170*r,-166]);el(0,-166,172,9,'#ffffff33');G.restore()}
-// a tiled roof is the last dry place
 function drawRoof(){const c=place.night?['#8a3a4a','#6b2a3c','#a85060']:place.art==='peaks'?['#dfeaf6','#b7cbe2','#fff']:['#c4553d','#9a3c2a','#dd7558'];
  box(150,-86,54,130,4,'#8f7a6a');box(142,-92,70,16,4,'#a8927f');poly(c[0],[-172,0],[172,0],[400,330],[-400,330]);poly('#1b063c22',[70,0],[172,0],[400,330],[190,330]);
  for(let r=0;r<6;r++){const y=26+r*50,w=172+y*.69;for(let i=0;i<9;i++){const x0=-w+i*2*w/9,s=2*w/9;line(c[1],5,[x0,y],[x0+s/2,y+20,x0+s,y])}}
  box(-180,-10,360,20,8,c[1]);box(-180,-12,360,12,6,c[2]);box(-330,330,660,700,0,'#e8d8b8');box(-60,420,120,130,8,'#5b7f9c')}
-// koala: the shapes from the brand draft (brand/koala/koala.py), feet at 0,0
 const fluff=(cx,cy,r,n,b)=>{let d='';for(let i=0;i<=n;i++){const a=2*Math.PI*i/n,x=(cx+r*Math.cos(a)).toFixed(1),y=(cy+r*Math.sin(a)).toFixed(1);d+=i?`A${b} ${b} 0 0 1 ${x} ${y}`:`M${x} ${y}`}return new Path2D(d+'Z')};
 const EAR=[fluff(84,112,50,11,17),fluff(88,118,28,9,12)],BODY=new Path2D('M200 290C262 290 282 344 278 382C274 414 240 420 200 420C160 420 126 414 122 382C118 344 138 290 200 290Z'),NOSE=new Path2D('M200 146C224 146 230 168 230 190C230 212 218 224 200 224C182 224 170 212 170 190C170 168 176 146 200 146Z'),MOUTH=new Path2D('M122 234Q200 252 278 234C278 280 244 306 200 306C156 306 122 280 122 234Z'),TONGUE=new Path2D('M152 290C164 268 236 268 248 290C234 301 218 306 200 306C182 306 166 301 152 290Z');
 const fill=(p,c)=>{G.fillStyle=c;G.fill(p)};
-// hands are given from the feet, in level units; c is how deep it crouches; hl how far the head lags
 function koala(m,h,c=0,hl=0,s=.46){const I='#2a0f55',B='#8a4bea',D='#6a2fc6',look=m==='worry'?5:0,dn=c*30,to=([x,y])=>[200+x/s,428+y/s];G.save();G.scale(s,s);G.translate(-200,-428);
  const hd=dn*1.25+hl,flap=hl*.011+Math.sin(now*2.2)*.03,sh=330+dn;
- // legs and feet stay on the seat while the body moves
  for(const f of[-1,1]){line(D,30,[200+f*34,392+dn*.7],[200+f*(48+Math.max(0,c)*22),402+dn*.3,200+f*46,410]);el(200+f*50,414,35,16,D)}
  G.save();G.translate(200,420);G.scale(1+c*.07,1-c*.07);G.translate(-200,-420+Math.min(0,dn));fill(BODY,B);el(200,370,46,44,'#f1ddff');G.restore();
  G.save();G.translate(0,hd);
  for(const f of[1,-1]){G.save();if(f<0){G.translate(400,0);G.scale(-1,1)}G.translate(110,140);G.rotate(-flap);G.translate(-110,-140);fill(EAR[0],B);fill(EAR[1],'#f1ddff');G.restore()}
- // bandana tails fly behind
  for(const o of[0,1])line('#d9362b',15-o*3,[312,150],[346,150-hl*1.2+o*14,372+o*4,150-hl*2.6+o*30+Math.sin(now*5+o)*7]);
  el(200,206,126,112,B);G.save();G.beginPath();G.ellipse(200,206,126,112,0,0,7);G.clip();el(262,262,120,90,'#5a20b01f');shape('#ef4a3c',g=>{g.moveTo(60,150);g.quadraticCurveTo(200,96,340,150);g.lineTo(340,118);g.quadraticCurveTo(200,60,60,118)});for(const[x,y]of[[120,118],[166,104],[214,101],[262,108],[300,122]])el(x,y,5,5,'#ffe3b0');G.restore();el(316,142,13,13,'#d9362b');
  el(106,222,17,11,'#ff9fb8');el(294,222,17,11,'#ff9fb8');
@@ -272,7 +257,6 @@ function koala(m,h,c=0,hl=0,s=.46){const I='#2a0f55',B='#8a4bea',D='#6a2fc6',loo
  if(m==='worry'){line(I,8,[112,158],[132,146,150,150]);line(I,8,[288,158],[268,146,250,150]);el(322,186+(now*40%30),8,12,'#9fe0ff')}
  fill(NOSE,I);el(191,164,8,6,'#ffffff8c');
  if(m==='open'){fill(MOUTH,I);fill(TONGUE,'#ff7f8f')}else if(m==='worry')line(I,9,[178,258],[189,248,200,258],[211,268,222,258]);else if(m==='effort'){box(172,240,56,20,8,'#fff');G.strokeStyle=I;G.lineWidth=7;G.strokeRect(172,240,56,20)}else line(I,9,[168,246],[200,270,232,246]);G.restore();
- // arms: two bones of a fixed length, bent at the elbow
  h.forEach((q,i)=>{const f=i?1:-1,x0=200+f*62,y0=sh;let[x1,y1]=to(q);let dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy),L=250;if(d>L){dx*=L/d;dy*=L/d;d=L;x1=x0+dx;y1=y0+dy}const len=Math.max(118,d*1.04),bend=Math.sqrt(Math.max(0,len*len-d*d))*.62,nx=-dy/(d||1),ny=dx/(d||1),k=ny*1+nx*f*.4>0?1:-1;line(D,24,[x0,y0],[x0+dx/2+nx*bend*k,y0+dy/2+ny*bend*k,x1,y1]);el(x1,y1,17,17,D)});G.restore()}
 /* visitors: one per place */
 const VIS=[
@@ -300,7 +284,6 @@ function waterBody(off,c1,c2,a){const L=-VW/2/(K*zoom)*100-20,Rr=-L,b=(VH*1.2)/(
 function draw(){G.setTransform(dpr,0,0,dpr,0,0);scenery();const k=K*zoom,p=place;
  const cy=VH*(.5-.03*(zoom<.9));
  G.translate(VW/2,cy);G.scale(k/100,k/100);G.translate(0,cam*100);
- // soft rain while the water rises
  if(phase!=='won'&&!calm){G.globalAlpha=.4;const h=VH/k*100,w=VW/k*100,y0=-cam*100-cy/k*100;for(let i=0;i<26;i++){const x=(rnd(i)-.5)*w*1.1,y=y0+((rnd(i+40)*h+now*(620+i*9))%h);if(y<surf(x))line('#fff',3,[x,y],[x-4,y+26])}G.globalAlpha=1}
  waterBody(-17,p.w[0],p.w[1],.55);
  if(visitor){const v=visitor,x=(-1+v.t/5*2)*(VW/2/k*100+140),y=surf(x);at(x,ABOVE[v.k]?y+6:y+95+Math.sin(now*2)*10,1.15,VIS[v.k],Math.sin(now*2.4)*.08)}
@@ -315,9 +298,7 @@ function draw(){G.setTransform(dpr,0,0,dpr,0,0);scenery();const k=K*zoom,p=place
  const tp=topPose(),kr=phase==='lost'?(raft.on?raft.a:0):phase==='won'&&W0>.75?-heli.sw:A&&A.t>T3?0:tp.a*.45;
  const air=A&&A.t>=T1,ko=()=>at(F.x,F.y,1,()=>koala(m,hand,kc,headL),kr);
  if(air&&A.t<T4){const[u,v]=rot(0,-50,A.ca),x=A.cx+u,y=A.cy+v;if(A.t<T2){const h=hand[A.s<0?0:1],[e,g]=rot(-A.s*60,0,A.ca);rope(x+e,y+g,F.x+h[0],F.y+h[1],0)}
-  // over the head it is behind the ears, then it swings past in front
   if(A.t<T3+.05){free(A.q,x,y,A.ca);ko()}else{ko();free(A.q,x,y,A.ca)}}else ko();
- // front water with foam, light and bubbles
  const[L,Rr,st]=waterBody(0,p.w[0],p.w[1],.72);
  G.strokeStyle='#ffffffd9';G.lineWidth=6;G.lineJoin='round';G.beginPath();for(let x=L;x<=Rr+st;x+=st)x===L?G.moveTo(x,surf(x)):G.lineTo(x,surf(x));G.stroke();
  G.strokeStyle='#ffffff40';G.lineWidth=5;for(let j=1;j<4;j++)for(let i=0;i<7;i++){const x=((rnd(i+j*9)*2-1)*Rr+Math.sin(now*.5+i)*26),y=surf(x)+j*34+rnd(i)*16,w=24+rnd(i+j)*46;G.beginPath();G.moveTo(x-w,y);G.quadraticCurveTo(x,y+7*Math.sin(now*1.7+i),x+w,y);G.stroke()}
@@ -345,7 +326,6 @@ function note(f,d,l,v,to,type='sine'){const t=ac.currentTime+d,o=ac.createOscill
 const mallet=(f,d,v=.07)=>{note(f,d,.5,v);note(f*4,d,.09,v*.25)};
 function noise(){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=b.getChannelData(0);let l=0;for(let i=0;i<a.length;i++){l=(l+.03*(R()*2-1))/1.03;a[i]=l*3}const s=ac.createBufferSource();s.buffer=b;s.loop=true;return s}
 function whoosh(l,v,f0,f1){const t=ac.currentTime,s=noise(),q=ac.createBiquadFilter(),n=ac.createGain();q.type='bandpass';q.frequency.setValueAtTime(f0,t);q.frequency.exponentialRampToValueAtTime(f1,t+l);n.gain.setValueAtTime(.0001,t);n.gain.linearRampToValueAtTime(v,t+l*.3);n.gain.exponentialRampToValueAtTime(.0001,t+l);s.connect(q).connect(n).connect(ac.destination);s.start();s.stop(t+l+.05)}
-// wood: a few short tones that do not fit one another, and a creak
 function knock(p,d=0){const u=.94+R()*.12;note(150*u,d,.13,.15*p,92);note(395*u,d,.07,.075*p,330,'triangle');note(870*u,d,.035,.04*p,700,'triangle')}
 function creak(l,v,d=0){const t=ac.currentTime+d,o=ac.createOscillator(),q=ac.createBiquadFilter(),n=ac.createGain();o.type='sawtooth';const f=60+R()*30;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.7,t+l*.6);o.frequency.linearRampToValueAtTime(f*1.2,t+l);q.type='bandpass';q.Q.value=7;q.frequency.setValueAtTime(700,t);q.frequency.linearRampToValueAtTime(1150,t+l);n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(v,t+l*.3);n.gain.linearRampToValueAtTime(0,t+l);o.connect(q).connect(n).connect(ac.destination);o.start(t);o.stop(t+l+.02)}
 function sound(k){if(!S.snd)return;try{ready();const n=SCALE[Math.min(streak-1,9)]||523;
@@ -353,7 +333,6 @@ function sound(k){if(!S.snd)return;try{ready();const n=SCALE[Math.min(streak-1,9
   miss(){note(330,0,.22,.045,262);whoosh(.6,.12,300,180)},visit(){[659,784,988,1319].forEach((f,i)=>mallet(f,i*.09,.05))},ring(){whoosh(.9,.4,900,250);[392,523,784].forEach((f,i)=>mallet(f,.15+i*.1,.06))},
   start(){[523,659,784].forEach((f,i)=>mallet(f,i*.1,.05))},lose(){whoosh(1,.4,800,200);[659,587,523].forEach((f,i)=>mallet(f,.35+i*.16,.05))},win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>mallet(f,.55+i*.13,.065));[523,659,784].forEach(f=>note(f,1.5,1.5,.03))},
   hard(){mallet(440,0,.05);mallet(587,.08,.04)}})[k]()}catch{}}
-// quiet water in the background, a little louder as it gets close
 function amb(){try{if(!S.snd||phase!=='play'||paused||document.hidden){sea?.g.gain.setTargetAtTime(0,ac.currentTime,.4);return}ready();if(!sea){const s=noise(),q=ac.createBiquadFilter(),g=ac.createGain();q.type='lowpass';q.frequency.value=420;g.gain.value=0;s.connect(q).connect(g).connect(ac.destination);s.start();sea={g,q}}const n=clamp(1-gap()/3,0,1);sea.g.gain.setTargetAtTime(.05+.13*n,ac.currentTime,.6);sea.q.frequency.setTargetAtTime(420+500*n,ac.currentTime,.6)}catch{}}
 setInterval(amb,700);
 const synth=window.speechSynthesis;let utter;
@@ -364,14 +343,12 @@ synth?.getVoices();
 let pile=[],cur=null,auto=0;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const deal=()=>{const l=SETS[S.set][0],keys=S.set.endsWith('-all')?Object.keys(DECKS).filter(k=>DECKS[k][0]===l):[S.set];return mix(keys.flatMap(k=>DECKS[k][2].map(c=>({k,c}))))};
-// S.hard: marked cards and how often in a row they have been right since. S.right: the same count for every card.
 const EASY=3,isHard=c=>c[0]in S.hard,later=n=>pile.splice(Math.min(1+Math.floor(R()*5),pile.length),0,{k:n.k,c:n.c,back:true});
 function refill(){if(pile.length>=7)return;const have=new Set(pile.map(n=>n.c[0]));if(cur)have.add(cur.c[0]);
  const all=deal().filter(n=>!have.has(n.c[0])),some=all.filter(n=>isHard(n.c)||(S.right[n.c[0]]||0)<EASY||R()<.3);pile.push(...(some.length+pile.length<4?all:some))}
 const esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
 function nextCard(){clearTimeout(auto);if(phase!=='play')return;refill();
  const n=pile.shift(),l=DECKS[n.k][0],others=mix(DECKS[n.k][2].filter(c=>c!==n.c)).slice(0,3);
- // once a card has been right, it also comes the other way round
  cur={...n,l,rev:(S.known[n.c[0]]||0)%2===1,opts:mix([n.c,...others]),done:false};showCard();if(cur.rev&&S.snd)speak(cur.c[0],l,true)}
 const HEAR='<span class="hear"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6"/></svg></span>';
 const tip=()=>isHard(cur.c)?'Hard card: the water slows down':S.swiped<2&&S.total>2?'Swipe left to pass, up if it’s hard':GOAL-got<=3?(GOAL-got===1?'Last one!':`Only ${GOAL-got} to go`):'',red=c=>isHard(c)?'<i class="red" role="img" aria-label="Marked as hard"></i>':'';
@@ -387,7 +364,6 @@ function answer(i){const{c,l,opts}=cur,ok=opts[i]===c;cur.done=true;let why='';c
  if((!cur.rev||!ok)&&S.snd)speak(c[0],l);
  auto=setTimeout(got>=GOAL?win:nextCard,ok?Math.min(1800,1050+c[0].length*35):2600)}
 function reveal(t){const{c,l}=cur;$('card').innerHTML=`<b lang="${l}">${esc(c[0])}</b><p>${c[1]?esc(c[1])+' · ':''}${esc(c[2])}</p>`+(t?`<p style="color:inherit;font-weight:700">${t}</p>`:'')+HEAR+red(c)}
-// left: pass, nothing gained or lost. up: mark as hard (or take the mark off again)
 function swipe(way){if(!cur||phase!=='play'||paused||got>=GOAL)return;const{c,l}=cur;S.swiped++;
  if(way==='left'){if(isHard(c)&&!pile.some(n=>n.c===c))later(cur);save();return nextCard()}
  clearTimeout(auto);const on=!isHard(c);if(on){S.hard[c[0]]=0;S.right[c[0]]=0;if(!pile.some(n=>n.c===c))later(cur)}else{delete S.hard[c[0]];const i=pile.findIndex(n=>n.c===c&&n.back);if(i>=0)pile.splice(i,1)}

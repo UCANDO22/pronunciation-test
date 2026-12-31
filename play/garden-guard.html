@@ -109,7 +109,6 @@ const TYPES={
  pumpkin:{n:'Pumpkin',d:'lobs bombs',cost:60,dmg:19,rate:.38,range:2.7,splash:1},
  bell:{n:'Bluebell',d:'slows bugs',cost:40,dmg:2,rate:1.1,range:1.9,slow:.5},
  vine:{n:'Vine',d:'pulls bugs back',cost:50,dmg:4,rate:.4,range:2,pull:1.6}};
-// after 4 upgrades a plant can take one of two special forms
 const FORMS={
  daisy:[['Twin daisy','hits two bugs at once'],['Whirl daisy','shoots 60% faster']],
  cactus:[['Giant cactus','double damage'],['Shard cactus','spikes burst on impact']],
@@ -132,7 +131,6 @@ for(const k of onPath.keys()){const[x,y]=k.split(',').map(Number);let b=9,bd=0;f
 const KEY='garden-guard-2',OLD='garden-guard-1',fresh=()=>({gold:30,wave:1,best:0,plants:[{x:2,y:2,t:'daisy',p:0,s:0,r:0,v:30}],walls:[],set:'ko-all',snd:true,known:{},done:0,hold:false,hard:{},right:{},swiped:0,charge:0,pow:1});
 let S=fresh();try{const now=localStorage.getItem(KEY),old=JSON.parse(localStorage.getItem(OLD)||'null');
  if(now)S=Object.assign(S,JSON.parse(now));
- // the first version had another map: hand back everything spent there as gold
  else if(old)S=Object.assign(S,{wave:old.wave,best:old.best,set:old.set,snd:old.snd,known:old.known||{},done:old.done||0,gold:old.gold+[...old.plants.slice(1),...old.walls].reduce((a,p)=>a+p.v,30)})}catch{}
 if(!SETS[S.set])S.set='ko-all';for(const w of S.walls)w.hp=WALL[w.l].hp;
 if(window.ECHO)S.hard=ECHO.hard();
@@ -291,7 +289,6 @@ $('snd').onclick=()=>{S.snd=!S.snd;save();stats()};
 let pile=[],cur=null,row=0;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const deal=()=>{const l=SETS[S.set][0],keys=S.set.endsWith('-all')?Object.keys(DECKS).filter(k=>DECKS[k][0]===l):[S.set];return mix(keys.flatMap(k=>DECKS[k][2].map(c=>({k,c}))))};
-// S.hard: marked cards and how often in a row they have been right since. S.right: the same count for every card.
 const EASY=3,isHard=c=>c[0]in S.hard,later=n=>pile.splice(Math.min(1+Math.floor(R()*5),pile.length),0,{k:n.k,c:n.c,back:true});
 function fill(){if(pile.length>=7)return;const have=new Set(pile.map(n=>n.c[0]));if(cur)have.add(cur.c[0]);
  const all=deal().filter(n=>!have.has(n.c[0])),some=all.filter(n=>isHard(n.c)||(S.right[n.c[0]]||0)<EASY||R()<.3);pile.push(...(some.length+pile.length<4?all:some))}
@@ -302,7 +299,6 @@ function closeCards(){clearTimeout(auto);$('cards').hidden=true;$('dock').hidden
 function setHold(){$('hold').setAttribute('aria-checked',!!S.hold)}
 function nextCard(){clearTimeout(auto);fill();
  const n=pile.shift(),l=DECKS[n.k][0],others=mix(DECKS[n.k][2].filter(c=>c!==n.c)).slice(0,3);
- // once a card has been right, it also comes the other way round
  cur={...n,l,rev:(S.known[n.c[0]]||0)%2===1,opts:mix([n.c,...others]),done:false};showCard();if(cur.rev)speak(cur.c[0],l,true)}
 const HEAR='<span class="hear"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6"/></svg></span>';
 const tip=()=>S.swiped<2?'Swipe left to pass, up if it’s hard':isHard(cur.c)?`Hard card: +${PAY*2} gold`:`+${PAY} gold`,red=c=>isHard(c)?'<i class="red" role="img" aria-label="Marked as hard"></i>':'';
@@ -317,7 +313,6 @@ function answer(i){const{c,l,opts}=cur,ok=opts[i]===c;cur.done=true;let pay=0,wh
  [...$('ans').children].forEach((b,j)=>{b.disabled=true;b.className=opts[j]===c?'ok':j===i?'bad':'dim'});
  if(!cur.rev||!ok)speak(c[0],l);if(ok)coins(pay/5);auto=setTimeout(nextCard,ok?1100:2600)}
 function reveal(t){const{c,l}=cur;$('card').innerHTML=`<b lang="${l}">${esc(c[0])}</b><p>${c[1]?esc(c[1])+' · ':''}${esc(c[2])}</p><p style="color:inherit;font-weight:700">${t}</p>${HEAR}`+red(c)+dots(row,3)}
-// left: pass, no gold and no harm. up: mark as hard (or take the mark off again)
 function swipe(way){if(!cur)return;const{c,l}=cur;S.swiped++;
  if(way==='left'){if(isHard(c)&&!pile.some(n=>n.c===c))later(cur);save();return nextCard()}
  clearTimeout(auto);const on=!isHard(c);if(on){S.hard[c[0]]=0;S.right[c[0]]=0;if(!pile.some(n=>n.c===c))later(cur)}else{delete S.hard[c[0]];const i=pile.findIndex(n=>n.c===c&&n.back);if(i>=0)pile.splice(i,1)}
