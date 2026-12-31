@@ -27,7 +27,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .wrap{width:100%;max-width:640px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 header{padding-top:env(safe-area-inset-top)}
 claude-header{display:flex;align-items:center;gap:8px;min-height:52px}
-h1{font-size:20px;font-weight:700;margin:0;flex:1;letter-spacing:-.01em}
+h1{font-size:20px;font-weight:700;margin:0;flex:1;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}.sm{font-size:17px}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
 .icon:hover{background:var(--fill)}
 #flag{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 7px;border-radius:22px;background:var(--fill);flex:none}
@@ -260,6 +260,28 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 .fl #cards>.wrap:has(>#stage:not([hidden]))>#card{grid-area:2/1}.fl #cards>.wrap>#stage{grid-area:2/2}
 .fl #cards>.wrap:not(:has(>#stage:not([hidden])))>#card{width:100%;max-width:640px;justify-self:center}
 }
+/* the opening menu, and the pages behind it */
+.hub .dock,.hub #talkhead{display:none}
+.hub main{padding-block:14px calc(20px + env(safe-area-inset-bottom))}
+#hub .wrap{display:flex;flex-direction:column;gap:14px}
+#hub .goal{justify-content:center}
+.hello{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.hello svg{width:92px;height:92px;stroke:none;flex:none}
+.doors{display:grid;gap:10px}
+.doors button{display:flex;align-items:center;gap:14px;text-align:start;min-height:78px;padding:12px 16px 12px 14px;border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 4px 14px #0002}
+.doors span{display:grid;flex:1}.doors b{font-size:20px;line-height:1.25}.doors small{font-size:15px;color:var(--soft)}
+.doors i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--c);color:#fff}.doors i svg{width:28px;height:28px}
+.doors .pic{display:block;padding:0;overflow:hidden}.doors .pic img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:0}.doors .pic span{padding:12px 18px 16px}
+#hub .list{padding:0;overflow:visible}#hub .tiles{margin:0;gap:10px}
+#hub .tiles button{background:var(--bg);color:var(--ink)}#hub .tiles button svg{color:light-dark(var(--brand),#c9a5ff)}#hub .tiles button small{color:var(--soft)}
+#hub .tiles .shut{background:var(--brand2);color:#fff}#hub .tiles .shut svg,#hub .tiles .shut small{color:var(--pale)}
+#hub .tiles .new{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffff80}#hub .tiles .new svg,#hub .tiles .new small{color:var(--pale)}
+.playing{height:100dvh;overflow:hidden}
+.playing main#play{display:flex;padding:0 0 env(safe-area-inset-bottom);min-height:0;background:var(--bg)}
+#play iframe{flex:1;width:100%;border:0;display:block}
+#play p{margin:auto;padding:24px;text-align:center;color:var(--ink);font-size:18px}#play p button{display:block;margin:16px auto 0;min-height:52px;padding:0 24px;border-radius:26px;background:var(--brand);color:#fff;font-weight:600}
+@media(min-width:700px) and (min-height:560px){.hello{font-size:32px}.hello svg{width:128px;height:128px}#hub .wrap{gap:22px;justify-content:center}.doors{gap:14px}.doors button{min-height:116px;padding-inline:22px}.doors b{font-size:23px}.doors small{font-size:17px}.doors.two_,.doors.many{grid-template-columns:1fr 1fr}.doors.many button:first-child{grid-column:1/-1}#hub .tiles{grid-template-columns:repeat(3,1fr);gap:14px}#hub .tiles button{min-height:130px;padding:18px}}
+@media(max-height:640px){.hello{font-size:20px}.hello svg{width:64px;height:64px}#hub .wrap{gap:10px}.doors{gap:8px}.doors button{min-height:66px;padding-block:7px}.doors i{width:46px;height:46px}}
 @media(max-width:360px){.dock button{min-width:76px}.lane{grid-template-columns:62px 1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -279,6 +301,9 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 <symbol id="i-talk" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500C7 18 10 18.500 12 20c2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M7.500 7h9a5 5 0 0 1 4.900 4l.9 4.500a2.600 2.600 0 0 1-4.600 2.100L16 15H8l-1.700 2.600a2.600 2.600 0 0 1-4.600-2.100L2.600 11a5 5 0 0 1 4.900-4zM8 9.500v3M6.500 11h3M15.500 10h.1M17.500 12h.1"/></symbol>
+<symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="9" r="2.200"/><path d="M12 6.800a2.300 2.300 0 1 1 2.100 1.500 2.300 2.300 0 1 1-.8 2.600 2.300 2.300 0 1 1-2.600 0 2.300 2.300 0 1 1-.8-2.600A2.300 2.300 0 1 1 12 6.800zM12 14v7M12 19c-3 0-4.500-1.500-5-3.500M12 19c3 0 4.500-1.500 5-3.500"/></symbol>
 <symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 12c-2-2.700-3.500-4-5.500-4a4 4 0 0 0 0 8c2 0 3.500-1.300 5.500-4s3.500-4 5.500-4a4 4 0 0 1 0 8c-2 0-3.500-1.300-5.500-4"/></symbol>
 <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></symbol>
 <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
@@ -300,7 +325,7 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 </svg>
 
 <header class="wrap">
-<claude-header><button class="icon" id="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button><h1 id="title">EchoAccent</h1><button id="flag"><img alt="" width="30" height="30"><svg><use href="#i-down"/></svg></button></claude-header>
+<claude-header><button class="icon" id="up" aria-label="Back"><svg><use href="#i-back"/></svg></button><button class="icon" id="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button><h1 id="title">EchoAccent</h1><button id="flag"><img alt="" width="30" height="30"><svg><use href="#i-down"/></svg></button></claude-header>
 <div id="talkhead">
 <div class="entry">
 <textarea id="text" dir="auto" maxlength="500" rows="1" aria-label="Phrase to translate" enterkeyhint="go"></textarea>
@@ -309,6 +334,9 @@ dialog{max-width:900px}.tiles{grid-template-columns:repeat(3,1fr)}
 </div>
 </div>
 </header>
+
+<main id="hub" hidden><div class="wrap"><div class="goal"></div><div id="doors"></div></div></main>
+<main id="play" hidden></main>
 
 <main id="talk"><div class="wrap">
 <div class="tools"><button id="slow" aria-pressed="false">Slow</button><div class="goal"></div><button id="add"><svg><use href="#i-plus"/></svg></button></div>
@@ -1283,7 +1311,7 @@ const primeNotes=()=>{if(bellReady||!S.flower||!S.sounds)return;bellReady=true;b
 function note(which,k=0){if(!S.sounds)return;bell.src=made[which+k]??=wav(TUNES[which](k),NOTE,1);bell.play().catch(()=>{})}
 const petArt=can=>`<svg viewBox="${S.mascot==='bat'?'0 30 400 315':'20 30 360 395'}">${$(S.mascot).innerHTML}${can===false?'':`<g class="can">${$('can').innerHTML}</g>`}</svg>`;
 function drawStage(rec,k){
-  document.body.classList.toggle('fl',S.flower);const g=$('stage');g.hidden=!S.flower||view==='cards'&&!card();
+  document.body.classList.toggle('fl',S.flower);const g=$('stage');g.hidden=!S.flower||view!=='talk'&&!card();
   if(g.hidden)return;
   const home=$(view==='cards'?'cards':'talk').firstElementChild;if(g.parentElement!==home)home.append(g);
   const at=plot(),f=garden[at],n=f?.n||0;if(cheer&&cheer.at!==at||mode==='rec')cheer=null;
@@ -1395,7 +1423,7 @@ function cardsIn(l,id){
   const c=SETS[id].cards,known=l===S.known?S.learn:S.known,t=x=>Array.isArray(x)?x[0]:x;
   return c[l].map((x,i)=>({k:l+'|'+t(x),front:t(c[known][i]),fl:known,back:t(x),bl:l,rom:Array.isArray(x)?x[1]:l==='ko'?korean(x):l==='ru'?russian(x):''}));
 }
-let deck=new Map(),gone=[],cloud=null,view='talk';
+let deck=new Map(),gone=[],cloud=null,view='home';
 const F={lang:'ko',set:'mine',order:[],i:0,back:false,run:0,grid:false,pick:false};
 const card=()=>view==='cards'&&!F.grid?F.order[F.i]:null;      // none while choosing from the grid
 const docId=k=>{let a=5381,b=52711;for(const c of k){const x=c.codePointAt(0);a=(a*33^x)>>>0;b=(b*31+x)>>>0}return'c'+a.toString(36)+b.toString(36)};
@@ -1652,7 +1680,7 @@ async function sendFlowers(){
     const cx=innerWidth/2,cy=innerHeight*.42,R=Math.min(innerWidth*.27,150),big=n>7?58:76,up=1500,gone=700;
     for(const f of all){f.el=document.createElementNS('http://www.w3.org/2000/svg','svg');f.el.setAttribute('viewBox',[-f.v,-f.v,2*f.v,2*f.v].join(' '));f.el.setAttribute('class','fly');f.el.setAttribute('aria-hidden','true');f.el.style.cssText=`left:0;top:0;width:${big}px;height:${big}px`;f.el.innerHTML=f.art;document.body.append(f.el)}
     slots.send.classList.remove('ready');slots.replaceChildren(...goal().slice(0,GOAL),slots.send);
-    const fades=['card','stage','grid','phrase','rom','mean'].map(x=>$(x).animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(40px) scale(.96)'}],{duration:500,easing:'ease-in',fill:'forwards'}));
+    const fades=['card','stage','grid','doors','phrase','rom','mean'].map(x=>$(x).animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(40px) scale(.96)'}],{duration:500,easing:'ease-in',fill:'forwards'}));
     note('send');
     await new Promise(ok=>{const t0=performance.now(),step=t=>{
       const ms=Math.max(0,t-t0);let left=0;
@@ -1673,7 +1701,58 @@ async function previous(){
   await move(x,'translateX(115%) rotate(6deg)',170,'ease-in');
   $('card').style.transform=$('bloom').style.transform='';F.i--;F.back=false;moving=false;if(garden[plot()])cheer={at:plot(),text:'Welcome back. Water it again?'};draw();move('translateX(-60%)','none',180,'ease-out');
 }
-function show(v,set){halt();view=v;into=null;if(set)Object.assign(F,{lang:S.learn,set});$('dlg').close();v==='cards'?startDeck():draw();scrollTo(0,0);warmUp()}
+// ---------- the opening menu, and the stories and games behind it ----------
+// Pages in the order of the way back: home, then decks and games, then a deck, a story or a game.
+const HUBS=['home','decks','games'],inHub=()=>HUBS.includes(view);
+const PLAY={stories:{name:'Stories',file:'stories'},guard:{name:'Garden guard',about:'Tower defense. Earn gold with your cards.',file:'garden-guard',pic:1},water:{name:'Above water',about:'Climb before the water rises.',file:'above-water',pic:1}};
+let frame=null,frameOk=0;
+const upFrom=()=>view==='cards'?'decks':PLAY[view]?.pic?'games':'home';
+function drawHub(){
+  const door=(ic,c,t,sub,fn)=>{const b=document.createElement('button'),i=document.createElement('i'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small');n.textContent=t;m.textContent=sub;i.style.setProperty('--c',c);i.append(icon(ic));s.append(n,m);b.append(i,s);b.onclick=fn;return b};
+  const box=document.createElement('div');box.className='doors';const out=[box];
+  if(view==='home'){
+    box.classList.add('many');box.append(
+      door('cards','#7a3ad9','Flashcards','Say it, flip it, hear it',()=>show('decks')),
+      door('book','#d9447f','Stories','Short picture stories',()=>show('stories')),
+      door('talk','#1f7fc4','Translate & speak','Any phrase, in '+name(S.learn),()=>show('talk')),
+      door('game','#c9560d','Games','Play with your cards',()=>show('games')),
+      ...(S.flower?[door('flower','#23824a','Progress garden','See your flowers grow',()=>openField())]:[]));
+    const h=document.createElement('div');h.className='hello';h.innerHTML=petArt(false);h.firstChild.setAttribute('aria-hidden','true');h.append('What shall we do today?');out.unshift(h);
+  }else if(view==='games'){
+    box.classList.add('two_');for(const k in PLAY)if(PLAY[k].pic){const b=door('game','#0000',PLAY[k].name,PLAY[k].about,()=>show(k)),i=document.createElement('img');i.alt='';i.width=640;i.height=360;i.src='play/'+PLAY[k].file+'.webp';b.className='pic';b.firstChild.replaceWith(i);box.append(b)}
+  }else{box.className='list';box.append(tiles())}
+  $('doors').className='wrap_';$('doors').replaceChildren(...out);
+}
+// A story or game is a page of its own in a frame, taken away again when the person leaves it.
+function closeFrame(){if(!frame)return;clearTimeout(frameOk);frame.remove();frame=null;synth?.cancel();phone?.stop().catch(()=>{});$('play').replaceChildren()}
+function openFrame(){
+  closeFrame();
+  if(view==='stories')try{if(ECHO.one())localStorage.setItem('stories.lang',S.learn);localStorage.setItem('stories.pro',S.pro?'1':'0')}catch{}
+  frame=document.createElement('iframe');frame.title=PLAY[view].name;frame.allow='autoplay';frame.src='play/'+PLAY[view].file+'.html?v=c09dea81';$('play').replaceChildren(frame);
+  const v=view;frameOk=setTimeout(()=>{if(view!==v)return;const p=document.createElement('p'),b=document.createElement('button');p.textContent=PLAY[v].name+' didn’t load. Check your connection.';b.textContent='Try again';b.onclick=openFrame;p.append(b);closeFrame();frame=p;$('play').replaceChildren(p)},12000);
+}
+// What the stories and games may ask of the app. scripts/play.mjs connects them to it.
+window.ECHO={
+  here:()=>clearTimeout(frameOk),theme:()=>document.documentElement.dataset.theme||'',one:()=>['ko','es'].includes(S.learn),
+  // The open sets of the language being learned, in the games' own form: DECKS {id:[language,name,[[text,reading,meaning]]]}.
+  decks(DECKS,SETS){
+    const l=S.learn,min=4,uniq=a=>{const t=new Set,m=new Set;return a.filter(c=>c.back&&c.front&&!t.has(same(c.back))&&!m.has(same(c.front))&&t.add(same(c.back))&&m.add(same(c.front)))},cards=a=>uniq(a).map(c=>[c.back,c.rom||'',c.front]);
+    for(const o of[DECKS,SETS])for(const k in o)delete o[k];
+    SETS['ko-all']=[l,'All my '+name(l)+' cards'];      // the games look for this name
+    const small=[];
+    for(const id of setIds(l)){if(locked(id))continue;const a=cards(cardsIn(l,id));if(a.length>=min)SETS[id]=DECKS[id]=[l,setName(id),a];else if(ownSet(id))small.push(...cardsIn(l,id))}
+    // Four answers need four cards, so small decks go together, or in with a set that came with the app.
+    const s=cards(small);if(s.length>=min)DECKS['small']=[l,'',s];
+    else if(s.length){const d=DECKS[l in STARTER?'first':'numbers'],have=new Set(d[2].flatMap(c=>[same(c[0]),same(c[2])]));d[2]=[...d[2],...s.filter(c=>!have.has(same(c[0]))&&!have.has(same(c[2])))]}
+  },
+  // The app's own hard marks, read and written by a phrase of the language being learned.
+  hard(){const k=t=>same(S.learn+'|'+String(t));return new Proxy({},{has:(_,t)=>typeof t==='string'&&Object.hasOwn(S.hard,k(t)),get:(_,t)=>typeof t==='string'&&Object.hasOwn(S.hard,k(t))?S.hard[k(t)]:undefined,set:(_,t,v)=>{S.hard[k(t)]=+v||0;save();return true},deleteProperty:(_,t)=>{delete S.hard[k(t)];save();return true}})},
+  say(t,l,wait){
+    if(phone)return void phone.speak({id:++run,text:t,tags:voiceTags(l),rate:.9}).catch(()=>{});
+    if(!synth)return;if(!wait)synth.cancel();const u=utter=new SpeechSynthesisUtterance(t),v=voicesFor(l)[0];if(v)u.voice=v;u.lang=v?v.lang.replace('_','-'):l==='es'?'es-MX':tag(l);u.rate=.9;synth.speak(u);
+  },
+};
+function show(v,set){halt();view=v;into=null;if(set)Object.assign(F,{lang:S.learn,set});$('dlg').close();v==='cards'?startDeck():draw();if(PLAY[v])openFrame();scrollTo(0,0);if(!PLAY[v])warmUp()}
 
 /* ---------- transport ---------- */
 function halt(){
@@ -1733,7 +1812,9 @@ function draw(){
   if(!S.flower&&(F.grid||F.pick))return startDeck();
   if(F.pick&&!F.order.length)Object.assign(F,{grid:true,pick:false});
   const cards=view==='cards',rec=mode==='rec'&&hears,k=take(),opens=mode==='starting'||mode==='rec'&&!hears;
-  $('talk').hidden=$('talkhead').hidden=cards;$('cards').hidden=!cards;$('title').textContent=cards?setName(F.set):'EchoAccent';
+  const hub=inHub(),plays=!!PLAY[view];if(!plays)closeFrame();
+  document.body.classList.toggle('hub',hub||plays);document.body.classList.toggle('playing',plays);$('hub').hidden=!hub;$('play').hidden=!plays;$('up').hidden=view==='home';
+  $('talk').hidden=$('talkhead').hidden=cards||hub||plays;$('cards').hidden=!cards;$('title').textContent=cards?setName(F.set):{decks:'Flashcards',games:'Games',talk:'Translate & speak'}[view]||PLAY[view]?.name||'EchoAccent';$('title').classList.toggle('sm',view==='talk'&&innerWidth<420);if(hub)drawHub();
   $('flag').firstElementChild.src=FLAGS[S.learn];$('flag').setAttribute('aria-label','Learning '+name(S.learn)+'. Change language');
   if(!cards)document.body.classList.remove('picking');
   cards?drawCards(rec,k):drawTalk(rec,k);
@@ -1809,7 +1890,7 @@ function openMenu(){
   two.append(lang('I’m learning',S.learn,'learn'),lang('I speak',S.known,'known'),swap);
   const bar=document.createElement('div'),g=document.createElement('div');bar.className='bar';g.className='goal';g.append(S.exp+' EXP',...goal().slice(0,GOAL));
   g.setAttribute('role','img');g.setAttribute('aria-label',S.exp+' EXP. '+done().length+' of '+GOAL+' recorded today');bar.append(head('Flashcards'),g);
-  sheet('Menu',[two,row('Practise','',view==='talk',()=>show('talk'),'big'),...(S.flower?[row('Your flower field','',false,()=>openField(),'big')]:[]),bar,tiles(),row('Phrases','',false,openPast,'big')]);
+  sheet('Menu',[two,row('Translate & speak','',view==='talk',()=>show('talk'),'big'),...(S.flower?[row('Progress garden','',false,()=>openField(),'big')]:[]),bar,tiles(),row('Phrases','',false,openPast,'big')]);
 }
 // The card sets for the language being learned, open ones in colour.
 function tiles(){
@@ -1832,13 +1913,13 @@ function openSettings(){
 }
 function openErase(){
   const b=row('Delete everything','',false,eraseAll,'buy no');b.firstElementChild.style.flex='none';
-  sheet('Delete all my data?',[say('This deletes your cards, decks, phrases, flowers, EXP and unlocked sets. It can’t be undone.'),b,row('Keep my data','',false,openSettings,'big')]);
+  sheet('Delete all my data?',[say('This deletes your cards, decks, phrases, flowers, EXP, unlocked sets, and your place in the stories and games. It can’t be undone.'),b,row('Keep my data','',false,openSettings,'big')]);
 }
 function eraseAll(){
   const own=[...deck.keys(),...decks.keys()];deck.clear();decks.clear();garden={};days={};cheer=opening=null;saveGarden();for(const k of[...takes.keys()])forget(k);
   if(inClaude)gone.push(...own);saveDeck();if(cloud)own.forEach(erase);
   seq++;abort?.abort();clearTimeout(deb);busy='';const{learn}=S;
-  Object.assign(S,{past:[],last:{},open:[],exp:0,day:{},hard:{},rate:1,auto:true,sounds:true,spell:true,theme:'auto'});look();fill(learn);save();show('talk');toast('Everything was deleted.');
+  Object.assign(S,{past:[],last:{},open:[],exp:0,day:{},hard:{},rate:1,auto:true,sounds:true,spell:true,theme:'auto'});look();fill(learn);try{for(const k of Object.keys(localStorage))if(/^(stories\.|garden-guard|above-water)/.test(k))localStorage.removeItem(k)}catch{}save();show('home');toast('Everything was deleted.');
 }
 // What the person has, and how today is going.
 function purse(){
@@ -1895,7 +1976,7 @@ function setLangs(learn,known){
   else if(own){Object.assign(S,{from,to:from===learn?known:learn,side:from===learn?'from':'to',text,out:'',rom:'',srcrom:''});stale=true}
   else fill(learn);
   save();if(view==='cards')Object.assign(F,{lang:learn,set:setIds(learn).includes(F.set)?F.set:'mine'}),startDeck();
-  stale?translate():draw();warmUp();
+  stale?translate():draw();if(PLAY[view])openFrame();else warmUp();
 }
 function choose(role,l){
   $('dlg').close();
@@ -1937,7 +2018,7 @@ $('text').oninput=e=>{S.text=e.target.value;edited()};
 $('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.blur();translate()}};
 $('go').onclick=()=>translate();
 $('clear').onclick=()=>{S.text='';edited();$('text').focus()};
-$('flag').onclick=()=>openLang('learn');$('menu').onclick=openMenu;$('dx').onclick=()=>$('dlg').close();$('gear').onclick=openSettings;
+$('flag').onclick=()=>openLang('learn');$('menu').onclick=openMenu;$('up').onclick=()=>show(upFrom());$('dx').onclick=()=>$('dlg').close();$('gear').onclick=openSettings;
 $('add').onclick=toggleCard;$('rec').onclick=record;$('left').onclick=()=>acts.left();$('right').onclick=()=>acts.right();
 $('slow').onclick=()=>{halt();S.rate=S.rate===1?SLOW:1;save();draw();play('orig')};
 $('mean').onclick=()=>{halt();S.side=S.side==='to'?'from':'to';save();draw();warmUp()};
