@@ -1728,7 +1728,7 @@ function closeFrame(){if(!frame)return;clearTimeout(frameOk);frame.remove();fram
 function openFrame(){
   closeFrame();
   if(view==='stories')try{if(ECHO.one())localStorage.setItem('stories.lang',S.learn);localStorage.setItem('stories.pro',S.pro?'1':'0')}catch{}
-  frame=document.createElement('iframe');frame.title=PLAY[view].name;frame.allow='autoplay';frame.src='play/'+PLAY[view].file+'.html?v=4476ae69';$('play').replaceChildren(frame);
+  frame=document.createElement('iframe');frame.title=PLAY[view].name;frame.allow='autoplay';frame.src='play/'+PLAY[view].file+'.html?v=e8b79892';$('play').replaceChildren(frame);
   const v=view;frameOk=setTimeout(()=>{if(view!==v)return;const p=document.createElement('p'),b=document.createElement('button');p.textContent=PLAY[v].name+' didn’t load. Check your connection.';b.textContent='Try again';b.onclick=openFrame;p.append(b);closeFrame();frame=p;$('play').replaceChildren(p)},12000);
 }
 // What the stories and games may ask of the app. scripts/play.mjs connects them to it.
