@@ -1302,7 +1302,7 @@ function drawStage(rec,k){
 // Recording GOAL different phrases in a day earns EXP once that day. EXP unlocks card sets.
 const GOAL=5,DAILY=10,PRICE=100;
 // Pro differs in two ways only: no limit on the person's own cards in a language, and every set is open.
-const FREE_CARDS=5,full=()=>!S.pro&&mine(S.learn).length>=FREE_CARDS;
+const FREE_CARDS=50,full=()=>!S.pro&&mine(S.learn).length>=FREE_CARDS;
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const done=()=>{if(S.day.d!==today()||!Array.isArray(S.day.said))S.day={d:today(),said:[]};return S.day.said};
 let won=0;
